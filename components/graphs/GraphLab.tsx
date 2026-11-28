@@ -185,39 +185,43 @@ export function GraphLab({
         </div>
 
         <div className="flex flex-col justify-between gap-4 lg:col-span-2">
-          <div className="rounded-xl border border-forest/15 bg-canvas p-4">
-            <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-forest">
+          <div className="rounded-2xl border border-black/[0.08] bg-[#FAF9F5] p-5">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-forest">
               Verified Graph Properties
             </h3>
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Equation:</dt>
-                <dd className="font-semibold text-ink">{props.equationText}</dd>
+            <dl className="grid grid-cols-2 gap-2.5 text-sm">
+              <div className="col-span-2 rounded-xl border border-forest/20 bg-sage-soft/70 p-3">
+                <dt className="text-xs font-medium text-forest">Equation</dt>
+                <dd className="mt-0.5 font-extrabold tabular-nums text-forest">
+                  {props.equationText}
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Slope (m):</dt>
-                <dd className="font-semibold text-ink">{formatNum(props.slope)}</dd>
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Slope (m)</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
+                  {formatNum(props.slope)}
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Direction:</dt>
-                <dd className="font-semibold capitalize text-forest">
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Direction</dt>
+                <dd className="mt-0.5 font-bold capitalize text-forest">
                   {props.direction}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">y-intercept (c):</dt>
-                <dd className="font-semibold text-ink">
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">y-intercept</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
                   {formatNum(props.yIntercept)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">x-intercept:</dt>
-                <dd className="font-semibold text-ink">
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">x-intercept</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
                   {props.xIntercept !== null
                     ? formatNum(props.xIntercept)
                     : props.xInterceptType === "all_x"
-                      ? "All x (y = 0)"
-                      : "None (parallel)"}
+                      ? "All x"
+                      : "None"}
                 </dd>
               </div>
             </dl>

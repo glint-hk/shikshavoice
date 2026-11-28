@@ -160,52 +160,55 @@ export default function HomePage() {
         {(!hydrated || session.lesson === null) && (
           <section
             aria-labelledby="home-hero-heading"
-            className="relative overflow-hidden rounded-3xl border border-forest/15 bg-white p-6 shadow-sm sm:p-8"
+            className="relative overflow-hidden rounded-3xl border border-black/[0.08] bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_16px_40px_-12px_rgba(22,78,60,0.08)] sm:p-10"
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gradient-to-br from-sage/15 to-forest/5 blur-2xl"
+              className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gradient-to-br from-emerald-500/10 to-forest/5 blur-3xl"
             />
             <div className="relative max-w-2xl">
-              <span className="inline-flex items-center rounded-full border border-forest/15 bg-sage-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-forest">
+              <span className="inline-flex items-center rounded-full border border-forest/15 bg-sage-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-forest">
                 Inclusive Education · NCERT Classes 9–10
               </span>
               <h2
                 id="home-hero-heading"
-                className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
+                className="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl sm:leading-[1.1]"
               >
-                Explore mathematics without limits.
+                Explore mathematics{" "}
+                <span className="text-forest">without limits.</span>
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-ink/80">
+              <p className="mt-4 text-base leading-relaxed text-ink/75 sm:text-lg">
                 Navigate triangles and linear graphs through natural speech using
                 a persistent virtual spatial cursor. Speak naturally in English,
                 Hindi or Hinglish.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={startLearning}
-                  className="inline-flex min-h-[48px] items-center gap-2.5 rounded-2xl bg-gradient-to-r from-forest to-forest-light px-6 py-3 text-base font-bold text-white shadow-md transition hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
+                  className="inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-[#111312] px-7 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-forest focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
                 >
-                  <Play className="h-5 w-5" aria-hidden="true" />
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                   Start Learning
                 </button>
               </div>
             </div>
 
-            <div className="relative mt-8 grid gap-5 sm:grid-cols-2">
-              <div className="group flex flex-col justify-between rounded-2xl border border-forest/15 bg-canvas/70 p-6 transition hover:-translate-y-0.5 hover:border-forest/30 hover:bg-white hover:shadow-md">
+            <div className="relative mt-9 grid gap-5 sm:grid-cols-2">
+              <div className="group flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#FAF9F5] p-6 transition duration-200 hover:-translate-y-0.5 hover:border-forest/30 hover:bg-white hover:shadow-md">
                 <div>
                   <div className="mb-3 flex items-center gap-3">
                     <div
                       aria-hidden="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-soft text-forest"
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl bg-forest text-white shadow-sm"
                     >
                       <Compass className="h-5 w-5" />
                     </div>
-                    <h3 className="text-lg font-bold text-ink">Geometry Lab</h3>
+                    <h3 className="text-lg font-bold tracking-tight text-ink">
+                      Geometry Lab
+                    </h3>
                   </div>
-                  <p className="mb-5 text-sm leading-relaxed text-ink/80">
+                  <p className="mb-5 text-sm leading-relaxed text-ink/75">
                     Explore a right-angled triangle vertex by vertex, inspect
                     angles and distances, and modify base or height verbally.
                   </p>
@@ -218,24 +221,26 @@ export default function HomePage() {
                       lesson: "geometry",
                     })
                   }
-                  className="min-h-[44px] w-fit rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest"
+                  className="min-h-[44px] w-fit rounded-full bg-[#111312] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest focus:outline-none focus:ring-2 focus:ring-forest"
                 >
                   Open Geometry Lab
                 </button>
               </div>
 
-              <div className="group flex flex-col justify-between rounded-2xl border border-forest/15 bg-canvas/70 p-6 transition hover:-translate-y-0.5 hover:border-forest/30 hover:bg-white hover:shadow-md">
+              <div className="group flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#FAF9F5] p-6 transition duration-200 hover:-translate-y-0.5 hover:border-forest/30 hover:bg-white hover:shadow-md">
                 <div>
                   <div className="mb-3 flex items-center gap-3">
                     <div
                       aria-hidden="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-soft text-forest"
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl bg-forest text-white shadow-sm"
                     >
                       <LineChart className="h-5 w-5" />
                     </div>
-                    <h3 className="text-lg font-bold text-ink">Graph Lab</h3>
+                    <h3 className="text-lg font-bold tracking-tight text-ink">
+                      Graph Lab
+                    </h3>
                   </div>
-                  <p className="mb-5 text-sm leading-relaxed text-ink/80">
+                  <p className="mb-5 text-sm leading-relaxed text-ink/75">
                     Explore linear equations, intercepts and slopes, and listen to
                     graphs through Web Audio mathematical sonification.
                   </p>
@@ -248,7 +253,7 @@ export default function HomePage() {
                       lesson: "graph",
                     })
                   }
-                  className="min-h-[44px] w-fit rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest"
+                  className="min-h-[44px] w-fit rounded-full bg-[#111312] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest focus:outline-none focus:ring-2 focus:ring-forest"
                 >
                   Open Graph Lab
                 </button>

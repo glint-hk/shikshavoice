@@ -221,34 +221,44 @@ export function TriangleLab({
 
         {/* Accessible mathematical properties table */}
         <div className="flex flex-col justify-between gap-4 lg:col-span-2">
-          <div className="rounded-xl border border-forest/15 bg-canvas p-4">
-            <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-forest">
+          <div className="rounded-2xl border border-black/[0.08] bg-[#FAF9F5] p-5">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-forest">
               Verified Mathematical State
             </h3>
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Base (AB):</dt>
-                <dd className="font-semibold text-ink">{formatNum(props.ab)} units</dd>
+            <dl className="grid grid-cols-2 gap-2.5 text-sm">
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Base (AB)</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
+                  {formatNum(props.ab)} u
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Height (BC):</dt>
-                <dd className="font-semibold text-ink">{formatNum(props.bc)} units</dd>
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Height (BC)</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
+                  {formatNum(props.bc)} u
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Hypotenuse (AC):</dt>
-                <dd className="font-semibold text-ink">{formatNum(props.ac)} units</dd>
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Hypotenuse (AC)</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
+                  {formatNum(props.ac)} u
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Angle at B:</dt>
-                <dd className="font-semibold text-ink">90°</dd>
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Angle at B</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">90°</dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Area:</dt>
-                <dd className="font-semibold text-forest">{formatNum(props.area)} sq units</dd>
+              <div className="rounded-xl border border-forest/20 bg-sage-soft/70 p-3">
+                <dt className="text-xs font-medium text-forest">Area</dt>
+                <dd className="mt-0.5 font-extrabold tabular-nums text-forest">
+                  {formatNum(props.area)} sq u
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/75">Perimeter:</dt>
-                <dd className="font-semibold text-ink">{formatNum(props.perimeter)} units</dd>
+              <div className="rounded-xl border border-black/[0.06] bg-white p-3">
+                <dt className="text-xs text-ink/65">Perimeter</dt>
+                <dd className="mt-0.5 font-bold tabular-nums text-ink">
+                  {formatNum(props.perimeter)} u
+                </dd>
               </div>
             </dl>
           </div>

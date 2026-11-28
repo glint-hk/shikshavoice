@@ -3,15 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f7f8f4;
-  --text-ink: #172822;
+  --bg-canvas: #faf9f5;
+  --text-ink: #111312;
 }
 
 body {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(at 0% 0%, rgba(54, 139, 120, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(22, 78, 60, 0.06) 0px, transparent 45%);
+    radial-gradient(at 15% 0%, rgba(54, 139, 120, 0.07) 0px, transparent 55%),
+    radial-gradient(at 85% 0%, rgba(22, 78, 60, 0.05) 0px, transparent 50%);
   background-attachment: fixed;
   color: var(--text-ink);
   font-family:
@@ -26,6 +26,21 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes waveBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-wave-bar {
+  animation: waveBar 0.9s ease-in-out infinite;
+  transform-origin: center;
 }
 
 .high-contrast,
