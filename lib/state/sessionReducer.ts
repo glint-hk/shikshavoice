@@ -264,7 +264,22 @@ export function executeStructuredAction(
     }
 
     case "EXPLORE_PROPERTY": {
+      const isGraphProperty =
+        action.property === "slope" ||
+        action.property === "y_intercept" ||
+        action.property === "x_intercept" ||
+        action.property === "eval_y" ||
+        action.property === "solve_x";
       const activeLesson = state.lesson ?? "geometry";
+      if (activeLesson === "geometry" && isGraphProperty) {
+        const msg =
+          "You are currently in the Geometry Lab. Say Open linear graphs to explore slopes, intercepts, and equations.";
+        return {
+          nextState: { ...state, lastResponse: msg },
+          nextPending: null,
+          spokenResponse: msg,
+        };
+      }
       if (activeLesson === "graph") {
         const gp = computeGraphProperties(state.graph);
         let msg = describeGraph(state.graph, lang);

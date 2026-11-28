@@ -179,8 +179,10 @@ export function parseSpokenNumber(raw: string): number | null {
   // Check negative prefix
   const isNegative = /\b(minus|negative|rinatmak|ऋणात्मक)\b/.test(cleaned);
 
-  // Spoken decimal like "three point five" or "zero point two"
-  const pointMatch = cleaned.match(/\b([a-z]+|\d+)\s+point\s+([a-z]+|\d+)\b/);
+  // Spoken decimal like "three point five" or "two point twenty five"
+  const pointMatch = cleaned.match(
+    /\b([a-z]+|\d+)\s+point\s+([a-z]+(?:\s+[a-z]+)?|\d+)\b/
+  );
   if (pointMatch) {
     const whole = parseSpokenNumber(pointMatch[1]);
     const frac = parseSpokenNumber(pointMatch[2]);

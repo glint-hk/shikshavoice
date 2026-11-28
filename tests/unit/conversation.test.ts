@@ -281,5 +281,17 @@ describe("Multilingual Command Parser & Session Reducer", () => {
       pendingConfirmation: null,
     })!;
     expect(executeStructuredAction(state, null, qAngleABC).spokenResponse).toContain("90 degrees");
+    // Asking a graph question while in Geometry Lab gives helpful guidance
+    expect(executeStructuredAction(state, null, qSlope).spokenResponse).toContain(
+      "Open linear graphs"
+    );
+
+    // Multi-word spoken decimal: "Set height to two point twenty five"
+    const dec = parseCommandDeterministically("Set height to two point twenty five", {
+      lesson: "geometry",
+      assessmentActive: false,
+      pendingConfirmation: null,
+    })!;
+    expect(dec.value).toBe(2.25);
   });
 });
