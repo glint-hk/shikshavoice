@@ -104,17 +104,29 @@ export function VoiceControlBar({
   return (
     <section
       aria-label="Voice and command controls"
-      className="rounded-2xl border border-forest/20 bg-white p-5 shadow-sm"
+      className="rounded-3xl border border-forest/15 bg-white p-5 shadow-sm sm:p-6"
     >
       {/* Live region for screen-reader status announcements */}
       <div
         role="status"
         aria-live="polite"
-        className="mb-4 rounded-xl border border-forest/15 bg-sage-soft px-4 py-3"
+        className="mb-4 rounded-2xl border border-forest/15 bg-gradient-to-r from-sage-soft/90 to-canvas px-4 py-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-forest">
-            State: {voiceState}
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-forest shadow-sm ring-1 ring-forest/10">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                listening
+                  ? "animate-pulse bg-red-600"
+                  : speaking
+                    ? "animate-pulse bg-sage"
+                    : voiceState === "ERROR"
+                      ? "bg-red-600"
+                      : "bg-forest"
+              }`}
+            />
+            {voiceState}
           </span>
           {!sttSupported && (
             <span className="text-xs font-medium text-ink/75">
@@ -122,7 +134,9 @@ export function VoiceControlBar({
             </span>
           )}
         </div>
-        <p className="mt-1 text-base font-medium text-ink">{statusMessage}</p>
+        <p className="mt-2 text-base font-medium leading-relaxed text-ink">
+          {statusMessage}
+        </p>
       </div>
 
       {errorMessage && (

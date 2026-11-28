@@ -53,7 +53,7 @@ export function TriangleLab({
   return (
     <section
       aria-labelledby="geometry-lab-heading"
-      className="rounded-2xl border border-forest/20 bg-white p-5 shadow-sm"
+      className="rounded-3xl border border-forest/15 bg-white p-5 shadow-sm sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>

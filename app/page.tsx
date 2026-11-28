@@ -68,35 +68,35 @@ export default function HomePage() {
         Skip to main content
       </a>
 
-      {/* Accessible Header */}
-      <header className="border-b border-forest/15 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div className="flex items-center gap-3">
+      {/* Accessible Glassmorphic Header */}
+      <header className="sticky top-0 z-30 border-b border-forest/10 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3.5">
             <div
               aria-hidden="true"
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-forest to-sage text-white shadow-sm ring-1 ring-forest/20"
             >
-              <BookOpen className="h-6 w-6" />
+              <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-ink">
+              <h1 className="text-xl font-extrabold tracking-tight text-ink">
                 ShikshaVoice
               </h1>
-              <p className="text-xs font-medium text-forest">
+              <p className="text-xs font-semibold tracking-wide text-forest">
                 Learning Beyond Sight
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-forest/20 bg-sage-soft px-3 py-1.5 text-xs font-semibold text-forest"
+              className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-sage-soft/80 px-3.5 py-1.5 text-xs font-semibold text-forest shadow-sm"
               aria-label={`Operating mode: ${operatingMode === "ai-enhanced" ? "AI Enhanced" : "Standard Deterministic Mode"}`}
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {operatingMode === "ai-enhanced"
                 ? "AI-Enhanced Mode"
-                : "Standard Mode (Zero-Key)"}
+                : "Standard Mode · Zero-Key"}
             </span>
 
             <label htmlFor="header-lang" className="sr-only">
@@ -108,7 +108,7 @@ export default function HomePage() {
               onChange={(e) =>
                 setLanguage(e.target.value as "en" | "hi")
               }
-              className="min-h-[44px] rounded-xl border border-forest/25 bg-canvas px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-forest"
+              className="min-h-[44px] rounded-xl border border-forest/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-sm transition hover:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest"
             >
               <option value="en">English (en-IN)</option>
               <option value="hi">Hindi / Hinglish (hi-IN)</option>
@@ -117,9 +117,9 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setA11yOpen(true)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-forest/25 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-sage-soft focus:outline-none focus:ring-2 focus:ring-forest"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-forest/20 bg-white px-4 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-sage-soft focus:outline-none focus:ring-2 focus:ring-forest"
             >
-              <Settings className="h-4 w-4" aria-hidden="true" />
+              <Settings className="h-4 w-4 text-forest" aria-hidden="true" />
               Accessibility
             </button>
           </div>
@@ -128,7 +128,7 @@ export default function HomePage() {
 
       <main
         id="main-content"
-        className="mx-auto max-w-6xl space-y-6 px-4 py-6"
+        className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8"
       >
         {storageWarning && (
           <div
@@ -160,25 +160,32 @@ export default function HomePage() {
         {(!hydrated || session.lesson === null) && (
           <section
             aria-labelledby="home-hero-heading"
-            className="rounded-2xl border border-forest/20 bg-white p-6 shadow-sm"
+            className="relative overflow-hidden rounded-3xl border border-forest/15 bg-white p-6 shadow-sm sm:p-8"
           >
-            <div className="max-w-2xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gradient-to-br from-sage/15 to-forest/5 blur-2xl"
+            />
+            <div className="relative max-w-2xl">
+              <span className="inline-flex items-center rounded-full border border-forest/15 bg-sage-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-forest">
+                Inclusive Education · NCERT Classes 9–10
+              </span>
               <h2
                 id="home-hero-heading"
-                className="text-2xl font-bold text-ink sm:text-3xl"
+                className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
               >
                 Explore mathematics without limits.
               </h2>
-              <p className="mt-2 text-base text-ink/80">
+              <p className="mt-3 text-base leading-relaxed text-ink/80">
                 Navigate triangles and linear graphs through natural speech using
                 a persistent virtual spatial cursor. Speak naturally in English,
                 Hindi or Hinglish.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={startLearning}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-forest px-6 py-3 text-base font-bold text-white hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
+                  className="inline-flex min-h-[48px] items-center gap-2.5 rounded-2xl bg-gradient-to-r from-forest to-forest-light px-6 py-3 text-base font-bold text-white shadow-md transition hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
                 >
                   <Play className="h-5 w-5" aria-hidden="true" />
                   Start Learning
@@ -186,16 +193,23 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-forest/15 bg-canvas p-5">
-                <div className="mb-2 flex items-center gap-2 text-forest">
-                  <Compass className="h-5 w-5" aria-hidden="true" />
-                  <h3 className="text-lg font-bold text-ink">Geometry Lab</h3>
+            <div className="relative mt-8 grid gap-5 sm:grid-cols-2">
+              <div className="group flex flex-col justify-between rounded-2xl border border-forest/15 bg-canvas/70 p-6 transition hover:-translate-y-0.5 hover:border-forest/30 hover:bg-white hover:shadow-md">
+                <div>
+                  <div className="mb-3 flex items-center gap-3">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-soft text-forest"
+                    >
+                      <Compass className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-lg font-bold text-ink">Geometry Lab</h3>
+                  </div>
+                  <p className="mb-5 text-sm leading-relaxed text-ink/80">
+                    Explore a right-angled triangle vertex by vertex, inspect
+                    angles and distances, and modify base or height verbally.
+                  </p>
                 </div>
-                <p className="mb-4 text-sm text-ink/80">
-                  Explore a right-angled triangle vertex by vertex, inspect
-                  angles and distances, and modify base or height verbally.
-                </p>
                 <button
                   type="button"
                   onClick={() =>
@@ -204,21 +218,28 @@ export default function HomePage() {
                       lesson: "geometry",
                     })
                   }
-                  className="min-h-[44px] rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest"
+                  className="min-h-[44px] w-fit rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest"
                 >
                   Open Geometry Lab
                 </button>
               </div>
 
-              <div className="rounded-xl border border-forest/15 bg-canvas p-5">
-                <div className="mb-2 flex items-center gap-2 text-forest">
-                  <LineChart className="h-5 w-5" aria-hidden="true" />
-                  <h3 className="text-lg font-bold text-ink">Graph Lab</h3>
+              <div className="group flex flex-col justify-between rounded-2xl border border-forest/15 bg-canvas/70 p-6 transition hover:-translate-y-0.5 hover:border-forest/30 hover:bg-white hover:shadow-md">
+                <div>
+                  <div className="mb-3 flex items-center gap-3">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-soft text-forest"
+                    >
+                      <LineChart className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-lg font-bold text-ink">Graph Lab</h3>
+                  </div>
+                  <p className="mb-5 text-sm leading-relaxed text-ink/80">
+                    Explore linear equations, intercepts and slopes, and listen to
+                    graphs through Web Audio mathematical sonification.
+                  </p>
                 </div>
-                <p className="mb-4 text-sm text-ink/80">
-                  Explore linear equations, intercepts and slopes, and listen to
-                  graphs through Web Audio mathematical sonification.
-                </p>
                 <button
                   type="button"
                   onClick={() =>
@@ -227,7 +248,7 @@ export default function HomePage() {
                       lesson: "graph",
                     })
                   }
-                  className="min-h-[44px] rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest"
+                  className="min-h-[44px] w-fit rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-dark focus:outline-none focus:ring-2 focus:ring-forest"
                 >
                   Open Graph Lab
                 </button>
@@ -347,7 +368,7 @@ export default function HomePage() {
         {session.accessibility.showTranscript && (
           <section
             aria-labelledby="transcript-heading"
-            className="rounded-2xl border border-forest/20 bg-white p-5 shadow-sm"
+            className="rounded-3xl border border-forest/15 bg-white p-5 shadow-sm sm:p-6"
           >
             <h2
               id="transcript-heading"
@@ -361,14 +382,14 @@ export default function HomePage() {
                 or type a command above.
               </p>
             ) : (
-              <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
+              <ul className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
                 {transcripts.map((entry) => (
                   <li
                     key={entry.id}
-                    className={`rounded-xl px-4 py-2.5 text-sm ${
+                    className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                       entry.speaker === "student"
-                        ? "ml-6 bg-sage-soft text-ink"
-                        : "mr-6 border border-forest/15 bg-canvas text-ink"
+                        ? "ml-6 bg-sage-soft/90 text-ink shadow-sm"
+                        : "mr-6 border border-forest/10 bg-canvas text-ink"
                     }`}
                   >
                     <span className="mr-2 font-bold text-forest">
