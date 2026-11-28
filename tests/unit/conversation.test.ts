@@ -258,5 +258,28 @@ describe("Multilingual Command Parser & Session Reducer", () => {
     res = executeStructuredAction(state, null, reasoning);
     expect(res.spokenResponse).toContain("Great explanation");
     expect(res.nextState.assessmentProgress.incorrectAttempts).toBe(0);
+
+    // Property queries: "What is the slope?", "What is the height?", "What is angle ABC?"
+    const graphState = { ...state, lesson: "graph" as const };
+    const qSlope = parseCommandDeterministically("What is the slope?", {
+      lesson: "graph",
+      assessmentActive: false,
+      pendingConfirmation: null,
+    })!;
+    expect(executeStructuredAction(graphState, null, qSlope).spokenResponse).toContain("slope is 2");
+
+    const qHeight = parseCommandDeterministically("What is the height?", {
+      lesson: "geometry",
+      assessmentActive: false,
+      pendingConfirmation: null,
+    })!;
+    expect(executeStructuredAction(state, null, qHeight).spokenResponse).toContain("3 units");
+
+    const qAngleABC = parseCommandDeterministically("What is angle ABC?", {
+      lesson: "geometry",
+      assessmentActive: false,
+      pendingConfirmation: null,
+    })!;
+    expect(executeStructuredAction(state, null, qAngleABC).spokenResponse).toContain("90 degrees");
   });
 });

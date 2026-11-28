@@ -270,6 +270,14 @@ export function parseCommandDeterministically(
 
   // 9. Explore properties
   if (/\b(angle)\b/.test(norm)) {
+    const triAngleMatch = norm.match(/\bangle\s+([abc])([abc])([abc])\b/);
+    if (triAngleMatch) {
+      return {
+        action: "EXPLORE_PROPERTY",
+        property: "angle",
+        queryPoint: triAngleMatch[2].toUpperCase() as "A" | "B" | "C",
+      };
+    }
     const ptMatch = norm.match(/\b(?:at\s*)?(?:point\s*)?([abc])\b/);
     return {
       action: "EXPLORE_PROPERTY",
@@ -319,6 +327,17 @@ export function parseCommandDeterministically(
   }
   if (/\b(pythagoras|hypotenuse)\b/.test(norm)) {
     return { action: "EXPLORE_PROPERTY", property: "pythagoras" };
+  }
+  if (/\b(what is|tell me|check|kitna hai|kya hai)\b/.test(norm)) {
+    if (/\bslope\b/.test(norm)) {
+      return { action: "EXPLORE_PROPERTY", property: "slope" };
+    }
+    if (/\bheight\b/.test(norm) && !/\b(change|set|make|double|half|increase|decrease|add|subtract)\b/.test(norm)) {
+      return { action: "EXPLORE_PROPERTY", property: "distance", target: "side_bc" };
+    }
+    if (/\bbase\b/.test(norm) && !/\b(change|set|make|double|half|increase|decrease|add|subtract)\b/.test(norm)) {
+      return { action: "EXPLORE_PROPERTY", property: "distance", target: "side_ab" };
+    }
   }
   if (/\b(y intercept|y-intercept)\b/.test(norm)) {
     return { action: "EXPLORE_PROPERTY", property: "y_intercept" };

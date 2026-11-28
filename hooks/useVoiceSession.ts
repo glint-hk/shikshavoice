@@ -446,13 +446,33 @@ export function useVoiceSession() {
       stopSpeaking();
       stopSonification();
       activeRunIdRef.current++;
-      const res = executeStructuredAction(session, pendingConfirmation, action);
+      const res = executeStructuredAction(
+        sessionRef.current,
+        pendingRef.current,
+        action
+      );
       setSession(res.nextState);
       setPendingConfirmation(res.nextPending);
       if (res.triggerSonification) {
-        const { samples } = sampleGraphForSonification(res.nextState.graph);
+        const { samples, clippedCount } = sampleGraphForSonification(
+          res.nextState.graph
+        );
+        const firstY = samples[0]?.y ?? 0;
+        const lastY = samples[samples.length - 1]?.y ?? 0;
         speakResponse(res.spokenResponse, "READY", () => {
-          playGraphSonification(samples);
+          playGraphSonification(samples, () => {
+            const trendWord =
+              lastY > firstY
+                ? "increased"
+                : lastY < firstY
+                  ? "decreased"
+                  : "stayed constant";
+            const summary =
+              clippedCount > 0
+                ? `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}. Note: ${clippedCount} points were outside the audio range.`
+                : `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}.`;
+            speakResponse(summary, "READY");
+          });
         });
       } else {
         speakResponse(
@@ -461,7 +481,7 @@ export function useVoiceSession() {
         );
       }
     },
-    [pendingConfirmation, session, setSession, speakResponse, stopSpeaking]
+    [setSession, speakResponse, stopSpeaking]
   );
 
   const setLanguage = useCallback(
