@@ -247,7 +247,7 @@ export function executeStructuredAction(
         return {
           nextState: {
             ...state,
-            lesson: state.lesson ?? "geometry",
+            lesson: "geometry",
             cursor,
             lastResponse: msg,
           },

@@ -239,6 +239,18 @@ export function VoiceControlBar({
           </button>
         )}
 
+        {voiceState === "PAUSED" && (
+          <button
+            type="button"
+            onClick={() =>
+              onAction({ action: "SESSION_CONTROL", control: "resume" })
+            }
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-sage px-4 py-3 text-sm font-bold text-white hover:bg-forest focus:outline-none focus:ring-2 focus:ring-forest"
+          >
+            Resume
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => onAction({ action: "REPEAT" })}
