@@ -205,6 +205,17 @@ export function parseCommandDeterministically(
   }
 
   // 4. Assessment commands
+  // "Give me the answer" must be matched before the generic "answer" branch,
+  // which would otherwise submit it as an (empty) answer attempt.
+  if (
+    /\b(give me the answer|tell me the answer|(what is|what's) the (correct |right )?answer|show (me )?the answer|reveal (the )?answer|i give up|just tell me)\b/.test(norm) ||
+    /\b(answer|jawab|jawaab|uttar)\s+(batao|bata do|bataiye|bata dijiye|bolo|dikhao)\b/.test(norm) ||
+    /\bsahi (answer|jawab|jawaab|uttar)\b.*\b(kya|batao)\b/.test(norm) ||
+    /\b(haar gaya|haar gayi|haar maan)/.test(norm) ||
+    /(उत्तर|जवाब|आंसर)\s*(बताओ|बता दो|बताइए|बताइये|बताएं|बताएँ|दिखाओ)|सही (उत्तर|जवाब) क्या|हार (गया|गई|मान)/.test(norm)
+  ) {
+    return { action: "REVEAL_ANSWER" };
+  }
   if (/\b(give me a question|start a quiz|quiz|assessment|similar question|test me|sawal)\b/.test(norm)) {
     return { action: "START_ASSESSMENT" };
   }

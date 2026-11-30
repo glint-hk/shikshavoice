@@ -51,7 +51,8 @@ ShikshaVoice is a **voice-first interactive mathematics learning platform** for 
 - **Navigation:** `"Start triangles"`, `"Mujhe triangles padhna hai"`, `"Open linear graphs"`, `"What am I studying?"`
 - **Spatial Exploration:** `"Take me to point B"`, `"Point C par le chalo"`, `"Where am I?"`, `"Point C tak distance kitna hai?"`, `"What is the angle here?"`, `"Describe the triangle"`
 - **Manipulation:** `"Triangle ki height double karo"`, `"Double the height"`, `"Set base to 8"`, `"Change slope to minus three"`, `"Intercept ko two kar do"`, `"Reset"`, `"Undo"`
-- **Assessment:** `"Give me a question"`, `"My answer is 24"`, `"Mera answer chaubis hai"`, `"Give me a hint"`, `"Next question"`
+- **Assessment:** `"Give me a question"`, `"My answer is 24"`, `"Mera answer chaubis hai"`, `"Give me a hint"`, `"Give me the answer"` / `"Answer batao"` (offers a hint first if the student hasn't tried; a revealed answer is marked for review and not scored), `"Next question"`
+- **Numbers:** English, every Hindi number 0–99 in Roman or Devanagari (`"pachpan"`, `"पचपन"`), hundreds (`"ek sau bees"`), decimals (`"2.5"`, `"two point five"`, `"do dashamlav paanch"`), and Hindi fractions (`"dedh"`, `"dhai"`, `"saadhe teen"`, `"sava do"`, `"paune paanch"`)
 - **Sonification & Controls:** `"Play the graph"`, `"Help"`, `"Repeat"`, `"Speak slowly"`, `"Stop"`, `"Pause"`, `"Resume"`
 
 ## 7. Running Locally & With Docker

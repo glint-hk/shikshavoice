@@ -355,6 +355,13 @@ export default function HomePage() {
               </button>
               <button
                 type="button"
+                onClick={() => runDirectAction({ action: "REVEAL_ANSWER" })}
+                className="min-h-[44px] rounded-lg border border-forest/30 bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-forest"
+              >
+                Show Answer
+              </button>
+              <button
+                type="button"
                 onClick={() =>
                   runDirectAction({
                     action: "SESSION_CONTROL",

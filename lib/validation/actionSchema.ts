@@ -15,6 +15,7 @@ export const ActionTypeSchema = z.enum([
   "START_ASSESSMENT",
   "SUBMIT_ANSWER",
   "REQUEST_HINT",
+  "REVEAL_ANSWER",
   "CONFIRM_ACTION",
   "CANCEL_ACTION",
   "UNDO",

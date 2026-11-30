@@ -11,8 +11,7 @@ const DEVANAGARI_DIGITS: Record<string, string> = {
   "९": "9",
 };
 
-const WORD_TO_NUM: Record<string, number> = {
-  // English 0-20
+const ENGLISH_NUMBERS: Record<string, number> = {
   zero: 0,
   one: 1,
   two: 2,
@@ -41,89 +40,140 @@ const WORD_TO_NUM: Record<string, number> = {
   seventy: 70,
   eighty: 80,
   ninety: 90,
-
-  // Roman Hindi
-  shunya: 0,
-  ek: 1,
-  do: 2,
-  teen: 3,
-  char: 4,
-  chaar: 4,
-  panch: 5,
-  paanch: 5,
-  chhah: 6,
-  chhe: 6,
-  saat: 7,
-  aath: 8,
-  nau: 9,
-  das: 10,
-  gyarah: 11,
-  barah: 12,
-  terah: 13,
-  chaudah: 14,
-  pandrah: 15,
-  solah: 16,
-  satrah: 17,
-  atharah: 18,
-  unnis: 19,
-  bees: 20,
-  ikkees: 21,
-  baees: 22,
-  teees: 23,
-  chaubis: 24,
-  pachees: 25,
-  chhabbees: 26,
-  sattaees: 27,
-  atthaees: 28,
-  untees: 29,
-  tees: 30,
-  chalis: 40,
-  chaalis: 40,
-  pachas: 50,
-  pachpan: 55,
-  pachaas: 50,
-  sattar: 70,
-  assi: 80,
-  nabbe: 90,
-
-  // Devanagari Hindi words
-  शून्य: 0,
-  एक: 1,
-  दो: 2,
-  तीन: 3,
-  चार: 4,
-  पांच: 5,
-  पाँच: 5,
-  छह: 6,
-  सात: 7,
-  आठ: 8,
-  नौ: 9,
-  दस: 10,
-  ग्यारह: 11,
-  बारह: 12,
-  तेरह: 13,
-  चौदह: 14,
-  पंद्रह: 15,
-  सोलह: 16,
-  सत्रह: 17,
-  अठारह: 18,
-  उन्नीस: 19,
-  बीस: 20,
-  चौबीस: 24,
-  पच्चीस: 25,
-  तीस: 30,
-  चालीस: 40,
-  पचास: 50,
-  पचपन: 55,
-  साठ: 60,
-  सत्तर: 70,
-  अस्सी: 80,
-  नब्बे: 90,
 };
 
-export function replaceDevanagariDigits(text: string): string {
-  return text.replace(/[०-९]/g, (d) => DEVANAGARI_DIGITS[d] ?? d);
-}
+/**
+ * Hindi number names 0–99. Unlike English, Hindi has a distinct word for every
+ * number, so all of them must be listed. Each row: value, Roman spellings
+ * (common speech-to-text / Hinglish variants), Devanagari spellings.
+ *
+ * Deliberately omitted Roman forms that collide with everyday words:
+ * "saath"/"sath" (60 vs "with"), "bara" (big), "tera" (your), "chah" (want),
+ * "chauda" (wide), "bis", "tis".
+ */
+const HINDI_NUMBERS: Array<[number, string[], string[]]> = [
+  [0, ["shunya", "shoonya"], ["शून्य"]],
+  [1, ["ek"], ["एक"]],
+  [2, ["do"], ["दो"]],
+  [3, ["teen"], ["तीन"]],
+  [4, ["char", "chaar"], ["चार"]],
+  [5, ["panch", "paanch"], ["पांच"]],
+  [6, ["chhah", "chhe", "chhai"], ["छह", "छः", "छे"]],
+  [7, ["saat"], ["सात"]],
+  [8, ["aath"], ["आठ"]],
+  [9, ["nau"], ["नौ"]],
+  [10, ["das"], ["दस"]],
+  [11, ["gyarah", "gyaarah", "gyara"], ["ग्यारह"]],
+  [12, ["barah", "baarah"], ["बारह"]],
+  [13, ["terah"], ["तेरह"]],
+  [14, ["chaudah"], ["चौदह"]],
+  [15, ["pandrah", "pandra"], ["पंद्रह", "पन्द्रह"]],
+  [16, ["solah"], ["सोलह"]],
+  [17, ["satrah", "satra"], ["सत्रह"]],
+  [18, ["atharah", "athaarah", "athara"], ["अठारह"]],
+  [19, ["unnis", "unees", "unnees"], ["उन्नीस"]],
+  [20, ["bees"], ["बीस"]],
+  [21, ["ikkis", "ikkees"], ["इक्कीस"]],
+  [22, ["bais", "baees", "baais", "baaees"], ["बाईस"]],
+  [23, ["teis", "teees", "teyis"], ["तेईस"]],
+  [24, ["chaubis", "chaubees", "chobis"], ["चौबीस"]],
+  [25, ["pachis", "pachees", "pachchis", "pachchees"], ["पच्चीस"]],
+  [26, ["chhabbis", "chhabbees", "chabbis"], ["छब्बीस"]],
+  [27, ["sattais", "sattaees", "sattaais"], ["सत्ताईस"]],
+  [28, ["atthais", "atthaees", "atthaais", "athais"], ["अट्ठाईस", "अठाईस"]],
+  [29, ["untis", "untees", "unatees"], ["उनतीस"]],
+  [30, ["tees"], ["तीस"]],
+  [31, ["ikattis", "ikatees", "iktees", "ikatis"], ["इकतीस", "इकत्तीस"]],
+  [32, ["battis", "battees"], ["बत्तीस"]],
+  [33, ["taintis", "taintees", "tetis"], ["तैंतीस", "तेंतीस"]],
+  [34, ["chautis", "chauntees", "chauntis"], ["चौंतीस", "चौतीस"]],
+  [35, ["paintis", "paintees", "pentis"], ["पैंतीस"]],
+  [36, ["chhattis", "chhattees", "chattis"], ["छत्तीस"]],
+  [37, ["saintis", "saintees", "sentis"], ["सैंतीस"]],
+  [38, ["artis", "adtees", "artees", "adtis"], ["अड़तीस"]],
+  [39, ["untalis", "untaalees", "untalees"], ["उनतालीस"]],
+  [40, ["chalis", "chaalis", "chalees", "chaalees"], ["चालीस"]],
+  [41, ["iktalis", "iktaalees", "iktalees"], ["इकतालीस"]],
+  [42, ["bayalis", "bayaalees", "bayalees", "byalis"], ["बयालीस"]],
+  [43, ["taintalis", "taintaalees", "tentalis"], ["तैंतालीस", "तेंतालीस"]],
+  [44, ["chavalis", "chauvalees", "chawalis", "chauvalis"], ["चवालीस", "चौवालीस"]],
+  [45, ["paintalis", "paintaalees", "pentalis"], ["पैंतालीस"]],
+  [46, ["chhiyalis", "chhiyaalees", "chiyalis"], ["छियालीस"]],
+  [47, ["saintalis", "saintaalees", "sentalis"], ["सैंतालीस"]],
+  [48, ["artalis", "adtaalees", "adtalis"], ["अड़तालीस"]],
+  [49, ["unchas", "unchaas"], ["उनचास"]],
+  [50, ["pachas", "pachaas"], ["पचास"]],
+  [51, ["ikyavan", "ikyaavan", "ikyawan"], ["इक्यावन"]],
+  [52, ["bavan", "baavan", "bawan"], ["बावन"]],
+  [53, ["tirpan", "tirepan"], ["तिरपन", "तिरेपन"]],
+  [54, ["chauvan", "chauwan", "chovan"], ["चौवन"]],
+  [55, ["pachpan"], ["पचपन"]],
+  [56, ["chhappan", "chappan"], ["छप्पन"]],
+  [57, ["sattavan", "sattaavan", "sattawan"], ["सत्तावन"]],
+  [58, ["atthavan", "atthaavan", "atthawan"], ["अट्ठावन"]],
+  [59, ["unsath", "unsaath"], ["उनसठ"]],
+  [60, [], ["साठ"]],
+  [61, ["iksath", "iksaath"], ["इकसठ"]],
+  [62, ["basath", "baasath"], ["बासठ"]],
+  [63, ["tirsath", "tiresath"], ["तिरसठ", "तिरेसठ"]],
+  [64, ["chaunsath", "chausath"], ["चौंसठ"]],
+  [65, ["painsath", "pensath"], ["पैंसठ"]],
+  [66, ["chhiyasath", "chhiyaasath"], ["छियासठ"]],
+  [67, ["sadsath", "sarsath"], ["सड़सठ"]],
+  [68, ["adsath", "arsath"], ["अड़सठ"]],
+  [69, ["unhattar"], ["उनहत्तर"]],
+  [70, ["sattar"], ["सत्तर"]],
+  [71, ["ikhattar"], ["इकहत्तर"]],
+  [72, ["bahattar"], ["बहत्तर"]],
+  [73, ["tihattar"], ["तिहत्तर"]],
+  [74, ["chauhattar"], ["चौहत्तर"]],
+  [75, ["pachhattar", "pachattar"], ["पचहत्तर"]],
+  [76, ["chhihattar"], ["छिहत्तर"]],
+  [77, ["sathattar", "satattar"], ["सतहत्तर"]],
+  [78, ["athhattar", "athattar"], ["अठहत्तर"]],
+  [79, ["unasi", "unaasi", "unyasi"], ["उन्यासी", "उनासी"]],
+  [80, ["assi"], ["अस्सी"]],
+  [81, ["ikyasi", "ikyaasi"], ["इक्यासी"]],
+  [82, ["bayasi", "bayaasi"], ["बयासी"]],
+  [83, ["tirasi", "tiraasi"], ["तिरासी"]],
+  [84, ["chaurasi", "chauraasi"], ["चौरासी"]],
+  [85, ["pachasi", "pachaasi"], ["पचासी"]],
+  [86, ["chhiyasi", "chhiyaasi"], ["छियासी"]],
+  [87, ["sattasi", "sataasi", "sattaasi"], ["सत्तासी"]],
+  [88, ["atthasi", "atthaasi"], ["अट्ठासी"]],
+  [89, ["navasi", "nawasi"], ["नवासी"]],
+  [90, ["nabbe", "nabe"], ["नब्बे"]],
+  [91, ["ikyanve", "ikyaanave", "ikyanbe"], ["इक्यानबे", "इक्यानवे"]],
+  [92, ["banve", "baanave", "baanbe"], ["बानबे", "बानवे"]],
+  [93, ["tiranve", "tiraanave", "tiranbe"], ["तिरानबे", "तिरानवे"]],
+  [94, ["chauranve", "chauraanave", "chauranbe"], ["चौरानबे", "चौरानवे"]],
+  [95, ["pachanve", "pachaanave", "pachanbe"], ["पचानबे", "पचानवे"]],
+  [96, ["chhiyanve", "chhiyaanave", "chhiyanbe"], ["छियानबे", "छियानवे"]],
+  [97, ["sattanve", "sattaanave", "sattanbe"], ["सत्तानबे", "सत्तानवे"]],
+  [98, ["atthanve", "atthaanave", "atthanbe"], ["अट्ठानबे", "अट्ठानवे"]],
+  [99, ["ninyanve", "ninyaanave", "ninyanbe"], ["निन्यानबे", "निन्यानवे"]],
+];
+
+/** Hindi fractional numbers: dedh = 1.5, dhai = 2.5 (also usable before sau/hazaar). */
+const HINDI_FRACTIONAL: Array<[number, string[]]> = [
+  [1.5, ["dedh", "derh", "डेढ़", "डेढ"]],
+  [2.5, ["dhai", "dhaai", "adhai", "ढाई", "अढ़ाई"]],
+];
+
+/** Prefixes that adjust the following number: saadhe teen = 3.5, sava do = 2.25, paune paanch = 4.75. */
+const FRACTION_PREFIXES: Record<string, number> = {
+  saadhe: 0.5,
+  sadhe: 0.5,
+  saade: 0.5,
+  sade: 0.5,
+  साढ़े: 0.5,
+  sava: 0.25,
+  savaa: 0.25,
+  sawa: 0.25,
+  सवा: 0.25,
+  paune: -0.25,
+  पौने: -0.25,
+};
 
 const MULTIPLIERS: Record<string, number> = {
   hundred: 100,
@@ -133,62 +183,106 @@ const MULTIPLIERS: Record<string, number> = {
   hazar: 1000,
   hazaar: 1000,
   हजार: 1000,
-  हज़ार: 1000,
 };
 
-const NEGATIVE_WORDS = ["minus", "negative", "rinatmak", "ऋणात्मक"];
+const POINT_WORDS = new Set(["point", "dashamlav", "दशमलव"]);
+const NEGATIVE_WORDS = new Set(["minus", "negative", "rinatmak", "ऋणात्मक"]);
+
+/**
+ * Devanagari has several spellings for the same word: chandrabindu vs anusvara
+ * (पाँच / पांच) and nukta forms (अड़तीस / अडतीस, हज़ार / हजार). Fold them so
+ * one dictionary entry matches all of them.
+ */
+function foldKey(token: string): string {
+  return token.normalize("NFC").replace(/ँ/g, "ं").replace(/़/g, "");
+}
+
+function buildTable<T>(entries: Array<[string, T]>): Map<string, T> {
+  const m = new Map<string, T>();
+  for (const [k, v] of entries) m.set(foldKey(k), v);
+  return m;
+}
+
+const NUMBER_WORDS = buildTable<number>([
+  ...Object.entries(ENGLISH_NUMBERS),
+  ...HINDI_NUMBERS.flatMap(([n, roman, deva]) =>
+    [...roman, ...deva].map((w) => [w, n] as [string, number])
+  ),
+  ...HINDI_FRACTIONAL.flatMap(([n, words]) => words.map((w) => [w, n] as [string, number])),
+]);
+const MULTIPLIER_WORDS = buildTable(Object.entries(MULTIPLIERS));
+const PREFIX_WORDS = buildTable(Object.entries(FRACTION_PREFIXES));
+const ENGLISH_WORDS = new Set(Object.keys(ENGLISH_NUMBERS));
+
+const wordValue = (t: string) => NUMBER_WORDS.get(foldKey(t));
+const multiplierValue = (t: string) => MULTIPLIER_WORDS.get(foldKey(t));
+const prefixValue = (t: string) => PREFIX_WORDS.get(foldKey(t));
 
 function isNumberWord(token: string): boolean {
-  return WORD_TO_NUM[token] !== undefined || MULTIPLIERS[token] !== undefined;
+  return wordValue(token) !== undefined || multiplierValue(token) !== undefined;
+}
+
+export function replaceDevanagariDigits(text: string): string {
+  return text.replace(/[०-९]/g, (d) => DEVANAGARI_DIGITS[d] ?? d);
 }
 
 /**
  * Parses a run of number words starting at `start` ("one hundred twenty",
- * "twenty four", "ek sau bees"). Returns the value and the index after the run.
+ * "twenty four", "ek sau pachpan", "dhai sau"). Returns the value, the index
+ * after the run, and the largest multiplier used (for saadhe/sava/paune).
  */
 function parseWordRun(
   tokens: string[],
   start: number
-): { value: number; end: number } | null {
+): { value: number; end: number; scale: number } | null {
   let total = 0;
   let current = 0;
+  let scale = 1;
   let consumed = false;
+  let prevToken = "";
   let i = start;
   for (; i < tokens.length; i++) {
     const tok = tokens[i];
     if (tok === "and" && consumed && i + 1 < tokens.length && isNumberWord(tokens[i + 1])) {
       continue;
     }
-    const mult = MULTIPLIERS[tok];
+    const mult = multiplierValue(tok);
     if (mult !== undefined) {
       current = (current || 1) * mult;
+      scale = Math.max(scale, mult);
       if (mult >= 1000) {
         total += current;
         current = 0;
       }
       consumed = true;
+      prevToken = tok;
       continue;
     }
-    const v = WORD_TO_NUM[tok];
+    const v = wordValue(tok);
     if (v === undefined) break;
     if (consumed) {
       const rem = current % 100;
-      const canAppend =
-        rem === 0 || (rem >= 20 && rem % 10 === 0 && v < 10);
-      if (!canAppend) break;
+      // "twenty four" is English-only; in Hindi "bees do" means "give twenty"
+      const englishTensUnits =
+        rem >= 20 && rem % 10 === 0 && v < 10 &&
+        ENGLISH_WORDS.has(prevToken) && ENGLISH_WORDS.has(tok);
+      if (!(rem === 0 || englishTensUnits)) break;
     }
     current += v;
     consumed = true;
+    prevToken = tok;
   }
   if (!consumed) return null;
-  return { value: total + current, end: i };
+  return { value: total + current, end: i, scale };
 }
 
 /**
  * Extracts a numeric value from English, Roman Hindi, or Devanagari text.
  * Supports negative prefixes ("minus", "negative", "rinatmak"), typed decimals
- * ("2.5"), spoken decimals ("three point zero five"), and compound numbers
- * ("twenty four", "one hundred twenty", "ek sau bees"). Does not use eval().
+ * ("2.5"), spoken decimals ("three point zero five", "do dashamlav paanch"),
+ * compound numbers ("twenty four", "one hundred twenty", "ek sau pachpan"),
+ * and Hindi fractions ("dedh", "dhai", "saadhe teen", "sava do", "paune paanch").
+ * Does not use eval().
  */
 export function parseSpokenNumber(raw: string): number | null {
   const cleaned = replaceDevanagariDigits(raw)
@@ -205,8 +299,11 @@ export function parseSpokenNumber(raw: string): number | null {
 
   if (!cleaned) return null;
 
-  const tokens = cleaned.split(" ").filter(Boolean);
-  const isNegative = tokens.some((t) => NEGATIVE_WORDS.includes(t));
+  const tokens = cleaned
+    .split(" ")
+    .filter(Boolean)
+    .map((t) => (POINT_WORDS.has(foldKey(t)) ? "point" : t));
+  const isNegative = tokens.some((t) => NEGATIVE_WORDS.has(t));
   const sign = (n: number) => (isNegative && n > 0 ? -n : n);
 
   // Direct numeric match (e.g. "-3", "24", "4.5")
@@ -229,21 +326,28 @@ export function parseSpokenNumber(raw: string): number | null {
       while (wholeStart > 0 && isNumberWord(tokens[wholeStart - 1])) wholeStart--;
       const whole =
         wholeStart < pointIdx ? parseWordRun(tokens, wholeStart)?.value ?? 0 : 0;
-      const allSingleDigits = fracTokens.every(
-        (t) => WORD_TO_NUM[t] !== undefined && WORD_TO_NUM[t] < 10
+      const digitValues = fracTokens.map(wordValue);
+      const allSingleDigits = digitValues.every(
+        (v) => v !== undefined && Number.isInteger(v) && v < 10
       );
-      const fracDigits = allSingleDigits && fracTokens.length > 1
-        ? fracTokens.map((t) => WORD_TO_NUM[t]).join("")
-        : String(parseWordRun(fracTokens, 0)?.value ?? "");
-      if (fracDigits) {
+      const fracDigits =
+        allSingleDigits && fracTokens.length > 1
+          ? digitValues.join("")
+          : String(parseWordRun(fracTokens, 0)?.value ?? "");
+      if (/^\d+$/.test(fracDigits) && Number.isInteger(whole)) {
         const val = Number(`${whole}.${fracDigits}`);
         if (Number.isFinite(val)) return sign(val);
       }
     }
   }
 
-  // First run of number words in the sentence
+  // First run of number words in the sentence (with optional saadhe/sava/paune)
   for (let i = 0; i < tokens.length; i++) {
+    const prefix = prefixValue(tokens[i]);
+    if (prefix !== undefined && i + 1 < tokens.length && isNumberWord(tokens[i + 1])) {
+      const run = parseWordRun(tokens, i + 1);
+      if (run) return sign(run.value + prefix * run.scale);
+    }
     if (isNumberWord(tokens[i])) {
       const run = parseWordRun(tokens, i);
       if (run) return sign(run.value);

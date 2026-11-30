@@ -38,6 +38,7 @@ export type ActionType =
   | "START_ASSESSMENT"
   | "SUBMIT_ANSWER"
   | "REQUEST_HINT"
+  | "REVEAL_ANSWER"
   | "CONFIRM_ACTION"
   | "CANCEL_ACTION"
   | "UNDO"
@@ -151,6 +152,8 @@ export interface AssessmentProgress {
   correctAfterHintIds: string[];
   incorrectAttempts: number;
   conceptsToReview: string[];
+  /** Questions whose answer was revealed; optional so older saved sessions still load. */
+  revealedIds?: string[];
 }
 
 export interface TranscriptEntry {

@@ -43,6 +43,7 @@ export const INITIAL_ASSESSMENT_PROGRESS: AssessmentProgress = {
   correctAfterHintIds: [],
   incorrectAttempts: 0,
   conceptsToReview: [],
+  revealedIds: [],
 };
 
 export function createInitialSessionState(): SessionState {
@@ -703,12 +704,97 @@ export function executeStructuredAction(
       };
     }
 
+    case "REVEAL_ANSWER": {
+      const q = ASSESSMENT_QUESTIONS.find(
+        (item) => item.id === state.assessmentProgress.currentQuestionId
+      );
+      if (!q) {
+        const msg =
+          lang === "hi"
+            ? "अभी कोई सवाल नहीं चल रहा है। शुरू करने के लिए Give me a question कहें।"
+            : "There is no active question. Say Give me a question to start.";
+        return {
+          nextState: { ...state, lastResponse: msg },
+          nextPending: null,
+          spokenResponse: msg,
+        };
+      }
+      const progress = state.assessmentProgress;
+
+      // Learning first: if the student hasn't tried yet, offer a hint before the answer
+      const untried =
+        progress.hintIndex === 0 &&
+        !progress.attemptedIds.includes(q.id) &&
+        !progress.awaitingReasoning;
+      if (untried) {
+        const hint = lang === "hi" ? q.hintsHi[0] : q.hintsEn[0];
+        const msg =
+          lang === "hi"
+            ? `उत्तर बताने से पहले एक संकेत: ${hint} एक बार कोशिश करें, या उत्तर सुनने के लिए फिर से Give me the answer कहें।`
+            : `Before I tell you, here is a hint: ${hint} Give it one try, or say Give me the answer again to hear it.`;
+        return {
+          nextState: {
+            ...state,
+            assessmentProgress: { ...progress, hintIndex: 1 },
+            lastResponse: msg,
+          },
+          nextPending: null,
+          spokenResponse: msg,
+        };
+      }
+
+      const explanation = lang === "hi" ? q.explanationHi : q.explanationEn;
+      const n = formatNum(q.expectedAnswer);
+      const alreadySolved = progress.awaitingReasoning;
+      const msg = alreadySolved
+        ? lang === "hi"
+          ? `आपका उत्तर सही था: ${n}। ${explanation} अगला सवाल सुनने के लिए Next question कहें।`
+          : `You already got it right: ${n} ${q.unit}. ${explanation} Say Next question for another problem.`
+        : lang === "hi"
+          ? `उत्तर ${n} है। ${explanation} इस सवाल को दोहराने के लिए चिह्नित किया गया है। अगला सवाल सुनने के लिए Next question कहें।`
+          : `The answer is ${n} ${q.unit}. ${explanation} I have marked this one for review. Say Next question to try another.`;
+
+      const add = (list: string[] | undefined) =>
+        list?.includes(q.id) ? list : [...(list ?? []), q.id];
+      return {
+        nextState: {
+          ...state,
+          assessmentProgress: {
+            ...progress,
+            hintIndex: 3,
+            awaitingReasoning: false,
+            attemptedIds: add(progress.attemptedIds),
+            revealedIds: alreadySolved ? progress.revealedIds ?? [] : add(progress.revealedIds),
+            conceptsToReview: alreadySolved
+              ? progress.conceptsToReview
+              : add(progress.conceptsToReview),
+          },
+          lastResponse: msg,
+        },
+        nextPending: null,
+        spokenResponse: msg,
+      };
+    }
+
     case "SUBMIT_ANSWER": {
       const q = ASSESSMENT_QUESTIONS.find(
         (item) => item.id === state.assessmentProgress.currentQuestionId
       );
       if (!q) {
         const msg = "There is no active question. Say Give me a question to start.";
+        return {
+          nextState: { ...state, lastResponse: msg },
+          nextPending: null,
+          spokenResponse: msg,
+        };
+      }
+
+      if (state.assessmentProgress.revealedIds?.includes(q.id)) {
+        const n = formatNum(q.expectedAnswer);
+        const msg =
+          lang === "hi"
+            ? `इस सवाल का उत्तर ${n} पहले ही बताया जा चुका है, इसलिए यह गिना नहीं जाएगा। नया सवाल सुनने के लिए Next question कहें।`
+            : `The answer to this one, ${n}, was already revealed, so it won't be scored. Say Next question to try a new one.`;
         return {
           nextState: { ...state, lastResponse: msg },
           nextPending: null,
