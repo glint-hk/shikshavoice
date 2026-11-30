@@ -155,6 +155,10 @@ export function AccessibilityPanel({
               label: "Enable audible listening & state tones",
             },
             {
+              key: "handsFree" as const,
+              label: "Hands-free: keep listening after each answer",
+            },
+            {
               key: "showTranscript" as const,
               label: "Show conversation transcript",
             },

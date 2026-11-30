@@ -1,7 +1,7 @@
 # ShikshaVoice — Voice Flows & Recovery Scenarios
 
 ## 1. Onboarding Flow
-- User activates **Start Learning** -> App announces welcome and available lessons.
+- User presses the big **Talk** button or Space -> App gives a short welcome and starts listening automatically. After every answer it listens again (hands-free); on silence it says it is waiting and stops until the next press.
 - User says `"Mujhe triangles padhna hai"` -> Opens Geometry Lab and describes `A(0,0)`, `B(4,0)`, `C(4,3)`.
 
 ## 2. Virtual Spatial Cursor Flow

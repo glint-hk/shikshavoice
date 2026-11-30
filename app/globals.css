@@ -2,58 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Voice-first theme. Dark and calm by default (comfortable for low-vision
+ * students and easy on battery); "high contrast" switches to pure black,
+ * white and yellow. Every colour comes from these variables.
+ */
 :root {
-  --bg-canvas: #faf9f5;
-  --text-ink: #111312;
+  --sv-bg: #0f1211;
+  --sv-surface: #181d1b;
+  --sv-line: #2c3430;
+  --sv-text: #f4f1ea;
+  --sv-muted: #b9c4bd;
+  --sv-accent: #7be0b0;
+  --sv-on-accent: #0f1211;
+  --sv-listen: #ff9b7a;
+  --sv-speak: #f2c35b;
+  --sv-focus: #ffe066;
+}
+
+.sv-hc {
+  --sv-bg: #000000;
+  --sv-surface: #000000;
+  --sv-line: #ffffff;
+  --sv-text: #ffffff;
+  --sv-muted: #ffffff;
+  --sv-accent: #ffe600;
+  --sv-on-accent: #000000;
+  --sv-listen: #ffffff;
+  --sv-speak: #ffe600;
+  --sv-focus: #00e5ff;
 }
 
 body {
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(at 15% 0%, rgba(54, 139, 120, 0.07) 0px, transparent 55%),
-    radial-gradient(at 85% 0%, rgba(22, 78, 60, 0.05) 0px, transparent 50%);
-  background-attachment: fixed;
-  color: var(--text-ink);
+  background-color: var(--sv-bg);
+  color: var(--sv-text);
   font-family:
     "Inter",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     Roboto,
+    "Noto Sans Devanagari",
     sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes waveBar {
-  0%,
+/* Talk button: a soft pulse shows listening / speaking without words */
+@keyframes svPulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--sv-pulse);
+  }
   100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
+    box-shadow: 0 0 0 28px transparent;
   }
 }
-
-.animate-wave-bar {
-  animation: waveBar 0.9s ease-in-out infinite;
-  transform-origin: center;
+.sv-ring-listen {
+  --sv-pulse: rgba(255, 155, 122, 0.55);
+  animation: svPulse 1.2s ease-out infinite;
+}
+.sv-ring-speak {
+  --sv-pulse: rgba(242, 195, 91, 0.45);
+  animation: svPulse 1.6s ease-out infinite;
 }
 
-.high-contrast,
-.high-contrast body {
-  --bg-canvas: #ffffff;
-  --text-ink: #000000;
-  background-image: none !important;
-  background-color: #ffffff !important;
+/* Helper panel (diagram, typing) keeps the light lab cards readable */
+details.sv-helper > summary {
+  list-style: none;
 }
-
-.high-contrast * {
-  border-color: #000000 !important;
-  box-shadow: none !important;
+details.sv-helper > summary::-webkit-details-marker {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

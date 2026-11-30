@@ -23,7 +23,8 @@ ShikshaVoice is a **voice-first interactive mathematics learning platform** for 
 
 ## 4. Core Features
 ### Implemented (P0 & P1)
-- **Accessible Voice-First Onboarding:** Screen-reader-accessible `Start Learning` control, language selector (`en-IN` / `hi-IN`), and keyboard command fallback.
+- **One Big Talk Button + Hands-Free Conversation:** The whole screen is one large Talk button (or press Space/Enter anywhere). After each spoken answer the app listens again automatically, so a blind student never has to find a control; if the student stays silent it says so and waits. Large captions serve low-vision students; the diagram, typing box, quiz buttons and transcript sit in a collapsed "Screen and typing tools" section for helpers.
+- **Accessible Voice-First Onboarding:** Short spoken welcome (with "welcome back" for returning students), language selector (`en-IN` / `hi-IN`), and keyboard command fallback.
 - **Voice Interaction State Machine:** Explicit `READY`, `LISTENING`, `PROCESSING`, `SPEAKING`, `CLARIFYING`, `CONFIRMING`, `PAUSED`, `ERROR`, `ENDED` states with audible Web Audio cues.
 - **Virtual Spatial Cursor (Geometry Lab):** Navigate `A(0,0)`, `B(4,0)`, `C(4,3)`, query relative distances (`"Point C tak distance kitna hai?"`), angles (`"What is the angle here?"`), and `"Where am I?"`.
 - **Deterministic Math Engine:** Exact right-triangle and linear-graph calculations (`y = 2x + 1`), bounded validation (`0.1`–`100` for triangles; `-50`–`50` for graphs), state snapshots, and `Undo` / `Reset`.

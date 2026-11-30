@@ -5,7 +5,7 @@ Enable blind and visually impaired Classes 9–10 NCERT mathematics students in 
 
 ## 2. Scope
 ### P0 (Implemented)
-- Accessible onboarding (`Start Learning`, language selector, keyboard fallback)
+- Accessible onboarding (one big Talk button / Space bar, hands-free conversation, language selector, keyboard fallback)
 - Voice interaction state machine (`READY`, `LISTENING`, `PROCESSING`, `SPEAKING`, `CLARIFYING`, `CONFIRMING`, `PAUSED`, `ERROR`, `ENDED`)
 - Multilingual English, Hindi, and Hinglish command parsing & number normalization
 - Geometry Lab (`A(0,0)`, `B(4,0)`, `C(4,3)`) with persistent Virtual Spatial Cursor

@@ -69,6 +69,12 @@ export function useVoiceSession() {
   const pausedRef = useRef(false);
   // When /api/intent says we're rate limited, stay deterministic until this time
   const aiCooldownUntilRef = useRef(0);
+  // Hands-free conversation: after an answer, listen again automatically, but
+  // only when the student is talking (not typing or using helper buttons).
+  const conversationActiveRef = useRef(false);
+  const startListeningRef = useRef<() => void>(() => {});
+  const sttSupportedRef = useRef(false);
+  const [conversationStarted, setConversationStarted] = useState(false);
 
   const {
     supported: ttsSupported,
@@ -113,8 +119,34 @@ export function useVoiceSession() {
     (
       text: string,
       nextStableState: VoiceState = "READY",
-      onAfterSpeech?: () => void
+      onAfterSpeech?: () => void,
+      opts: { listenAfter?: boolean } = {}
     ) => {
+      // Hands-free: once the answer has been spoken, open the mic again so a
+      // blind student never has to find the button for every sentence.
+      const maybeListenAgain = () => {
+        const a11y = sessionRef.current.accessibility;
+        if (
+          opts.listenAfter === false ||
+          onAfterSpeech ||
+          !conversationActiveRef.current ||
+          !a11y.handsFree ||
+          // In screen-reader mode the app is silent; listening right away would
+          // record the screen reader reading the answer aloud.
+          !a11y.appSpeechEnabled ||
+          !sttSupportedRef.current ||
+          pausedRef.current ||
+          !["READY", "CONFIRMING", "CLARIFYING"].includes(nextStableState)
+        ) {
+          return;
+        }
+        // Short echo guard so the tail of the speech isn't recorded
+        window.setTimeout(() => {
+          if (voiceStateRef.current === "SPEAKING" || voiceStateRef.current === "LISTENING") return;
+          startListeningRef.current();
+        }, 350);
+      };
+
       if (!text.trim()) {
         setVoiceState(nextStableState);
         onAfterSpeech?.();
@@ -140,7 +172,9 @@ export function useVoiceSession() {
           if (speechGenRef.current !== myGen) return;
           if (voiceStateRef.current === "LISTENING") return;
           setVoiceState(nextStableState);
+          voiceStateRef.current = nextStableState;
           onAfterSpeech?.();
+          maybeListenAgain();
         },
       });
     },
@@ -360,12 +394,22 @@ export function useVoiceSession() {
       playErrorCue(sessionRef.current.accessibility.audioCuesEnabled);
 
       if (kind === "no-speech") {
-        // Gentle check-in; during assessment do NOT reveal answer or advance
-        const msg = session.assessmentProgress.active
-          ? "Take your time thinking. Press Start Speaking whenever you are ready to answer."
-          : "I didn't hear anything. Press Start Speaking or type a command when ready.";
-        setVoiceState("READY");
-        setStatusMessage(msg);
+        // Say it out loud: a blind student can't see that the mic stopped.
+        // Hands-free pauses here (no loop of re-listening to an empty room)
+        // until the student presses the Talk button again.
+        // During a quiz, never reveal the answer or move on.
+        conversationActiveRef.current = false;
+        const hi = sessionRef.current.responseLanguage === "hi";
+        const msg = sessionRef.current.assessmentProgress.active
+          ? hi
+            ? "कोई जल्दी नहीं। जब उत्तर तैयार हो, बड़ा बटन या स्पेस बार दबाएं।"
+            : "Take your time. Press the big button or the space bar when you're ready to answer."
+          : hi
+            ? "मैं इंतज़ार कर रहा हूँ। बोलने के लिए बड़ा बटन या स्पेस बार दबाएं।"
+            : "I'm here when you're ready. Press the big button or the space bar to talk.";
+        speakResponse(msg, pausedRef.current ? "PAUSED" : "READY", undefined, {
+          listenAfter: false,
+        });
         return;
       }
 
@@ -390,6 +434,7 @@ export function useVoiceSession() {
       appendTranscript,
       failedRecognitionCount,
       speak,
+      speakResponse,
     ]
   );
 
@@ -416,6 +461,8 @@ export function useVoiceSession() {
       }
     },
   });
+  startListeningRef.current = startListening;
+  sttSupportedRef.current = sttSupported;
 
   /**
    * User-facing Stop (button / Escape). Cancelling speech no longer fires the
@@ -436,13 +483,22 @@ export function useVoiceSession() {
     stopSpeaking();
     stopSonification();
     playReadyCue(session.accessibility.audioCuesEnabled);
-    const welcome =
-      session.responseLanguage === "hi"
-        ? "शिक्षावॉयस में आपका स्वागत है। आप त्रिभुज या रैखिक ग्राफ का अभ्यास कर सकते हैं। मदद के लिए कभी भी Help कहें। आप कौन सा पाठ पढ़ना चाहेंगे?"
-        : "Welcome to ShikshaVoice, your voice-first mathematics learning companion. You can explore triangles or linear graphs. You can say Help at any time to hear available commands. Which lesson would you like to explore?";
+    conversationActiveRef.current = true;
+    setConversationStarted(true);
+    const hi = session.responseLanguage === "hi";
+    const lesson = session.lesson;
+    // Short on purpose: a blind student has to listen to all of it every time.
+    const welcome = lesson
+      ? hi
+        ? `फिर से स्वागत है। आप ${lesson === "graph" ? "रैखिक ग्राफ" : "त्रिभुज"} पढ़ रहे थे। आगे क्या करना है? मदद के लिए Help कहें।`
+        : `Welcome back. You were exploring ${lesson === "graph" ? "linear graphs" : "triangles"}. What would you like to do? Say Help any time.`
+      : hi
+        ? "शिक्षावॉयस में स्वागत है। शुरू करने के लिए त्रिभुज या ग्राफ कहें। मदद के लिए कभी भी Help कहें।"
+        : "Welcome to ShikshaVoice. Say triangles or graphs to begin. Say Help any time to hear what you can do.";
     speakResponse(welcome, "READY");
   }, [
     session.accessibility.audioCuesEnabled,
+    session.lesson,
     session.responseLanguage,
     speakResponse,
     stopSpeaking,
@@ -473,9 +529,54 @@ export function useVoiceSession() {
     }, 180);
   }, [startListening, stopSpeaking]);
 
+  /**
+   * The one big Talk button (and Space bar). Its meaning follows the moment:
+   * first press starts the conversation with a short welcome; while the app
+   * talks, it interrupts and listens; while listening, it stops; when paused,
+   * it resumes. Everything else is reachable by just speaking.
+   */
+  const talk = useCallback(() => {
+    unlockAudio();
+    if (!conversationStarted) {
+      startLearning();
+      return;
+    }
+    if (listening) {
+      conversationActiveRef.current = false;
+      stopListening();
+      setVoiceState(pausedRef.current ? "PAUSED" : "READY");
+      return;
+    }
+    if (pausedRef.current) {
+      runDirectActionRef.current({ action: "SESSION_CONTROL", control: "resume" });
+      conversationActiveRef.current = true;
+      return;
+    }
+    conversationActiveRef.current = true;
+    if (voiceStateRef.current === "SPEAKING" || speaking) {
+      interruptAndSpeak();
+      return;
+    }
+    speechGenRef.current++;
+    stopSpeaking();
+    stopSonification();
+    startListening();
+  }, [
+    conversationStarted,
+    interruptAndSpeak,
+    listening,
+    speaking,
+    startLearning,
+    startListening,
+    stopListening,
+    stopSpeaking,
+  ]);
+
   const submitTextCommand = useCallback(
     (text: string) => {
       unlockAudio();
+      // Typing means the student isn't talking right now: don't open the mic
+      conversationActiveRef.current = false;
       speechGenRef.current++;
       stopSpeaking();
       stopSonification();
@@ -484,9 +585,11 @@ export function useVoiceSession() {
     [processInput, stopSpeaking]
   );
 
+  const runDirectActionRef = useRef<(a: StructuredAction) => void>(() => {});
   const runDirectAction = useCallback(
     (action: StructuredAction) => {
       unlockAudio();
+      conversationActiveRef.current = false;
       speechGenRef.current++;
       stopSpeaking();
       stopSonification();
@@ -539,6 +642,7 @@ export function useVoiceSession() {
     },
     [setSession, speakResponse, stopSpeaking]
   );
+  runDirectActionRef.current = runDirectAction;
 
   const setLanguage = useCallback(
     (language: ResponseLanguage) => {
@@ -587,6 +691,8 @@ export function useVoiceSession() {
     listening,
     speaking,
     startLearning,
+    talk,
+    conversationStarted,
     toggleMicrophone,
     interruptAndSpeak,
     stopSpeaking: stopAllOutput,

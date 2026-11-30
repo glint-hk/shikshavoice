@@ -4,13 +4,13 @@
 - **Visual:** Open on ShikshaVoice home screen.
 - **Narration:** "For blind and visually impaired students in India, screen readers can read textbook words—but when a Class 10 math question says 'Observe triangle ABC and double its height', text alone fails. ShikshaVoice turns visual math into an interactive, voice-controlled spatial environment."
 
-## 0:20–0:35 — Onboarding & Zero-Key Architecture
-- **Action:** Click **Start Learning**.
-- **App speaks:** *"Welcome to ShikshaVoice... Which lesson would you like to explore?"*
-- **Narration:** "ShikshaVoice runs locally via Docker with zero API keys required."
+## 0:20–0:35 — One Button, Then Just Talk
+- **Visual:** The screen is one big **Start** button. Press **Space** once (no aiming needed). Then cover or dim the screen to show nothing else is needed.
+- **App speaks:** *"Welcome to ShikshaVoice. Say triangles or graphs to begin. Say Help any time to hear what you can do."* A tone plays and it starts listening by itself.
+- **Narration:** "A blind student presses one key and then simply talks. After every answer, ShikshaVoice listens again on its own: hands-free. It runs via Docker with zero API keys."
 
 ## 0:35–1:20 — Geometry Exploration in Hindi & English
-- **Student speaks:** *"Mujhe triangles padhna hai."*
+- **Student speaks (no button presses from here on):** *"Mujhe triangles padhna hai."*
 - **App:** Opens Geometry Lab, announces `A(0,0)`, `B(4,0)`, `C(4,3)`.
 - **Student speaks:** *"Take me to point B."* -> App moves virtual spatial cursor to `VERTEX_B`, announces 90-degree angle.
 - **Student speaks:** *"Point C tak distance kitna hai?"* -> App replies *"Three units."*

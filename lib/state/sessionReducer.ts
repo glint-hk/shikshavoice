@@ -64,6 +64,7 @@ export function createInitialSessionState(): SessionState {
       highContrast: false,
       largeText: false,
       showTranscript: true,
+      handsFree: true,
     },
     lastResponse: null,
   };

@@ -171,6 +171,8 @@ export interface AccessibilitySettings {
   highContrast: boolean;
   largeText: boolean;
   showTranscript: boolean;
+  /** After each spoken answer, start listening again automatically. */
+  handsFree: boolean;
 }
 
 export interface SessionState {

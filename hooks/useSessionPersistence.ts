@@ -151,6 +151,7 @@ export function hydrateSession(saved: SessionState): SessionState {
       highContrast: bool(a11y.highContrast, d.accessibility.highContrast),
       largeText: bool(a11y.largeText, d.accessibility.largeText),
       showTranscript: bool(a11y.showTranscript, d.accessibility.showTranscript),
+      handsFree: bool(a11y.handsFree, d.accessibility.handsFree),
     },
     lastResponse: typeof saved.lastResponse === "string" ? saved.lastResponse : null,
   };
