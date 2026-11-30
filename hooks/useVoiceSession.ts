@@ -63,6 +63,9 @@ export function useVoiceSession() {
   const voiceStateRef = useRef(voiceState);
   voiceStateRef.current = voiceState;
   const hadRecognitionErrorRef = useRef(false);
+  // Tracked separately from voiceState: starting the mic sets voiceState to
+  // LISTENING, which must not silently lift a pause.
+  const pausedRef = useRef(false);
 
   const {
     supported: ttsSupported,
@@ -191,7 +194,7 @@ export function useVoiceSession() {
         );
 
         // Enforce PAUSED state guard: only allow resume/continue/help/where_am_i/end_session
-        if (voiceStateRef.current === "PAUSED") {
+        if (pausedRef.current) {
           const allowedWhilePaused =
             action &&
             (action.action === "HELP" ||
@@ -255,11 +258,18 @@ export function useVoiceSession() {
 
         setSession(result.nextState);
         setPendingConfirmation(result.nextPending);
+        if (result.sessionControlEffect === "pause") pausedRef.current = true;
+        if (
+          result.sessionControlEffect === "resume" ||
+          result.sessionControlEffect === "end_session"
+        ) {
+          pausedRef.current = false;
+        }
 
         if (result.sessionControlEffect === "stop") {
           stopSpeaking();
           stopSonification();
-          setVoiceState("READY");
+          setVoiceState(pausedRef.current ? "PAUSED" : "READY");
           setStatusMessage("Stopped speaking.");
           return;
         }
@@ -276,7 +286,9 @@ export function useVoiceSession() {
           return;
         }
 
-        const targetState: VoiceState = result.nextPending
+        const targetState: VoiceState = pausedRef.current
+          ? "PAUSED"
+          : result.nextPending
           ? result.nextPending.kind === "confirm_modification"
             ? "CONFIRMING"
             : "CLARIFYING"
@@ -453,6 +465,13 @@ export function useVoiceSession() {
       );
       setSession(res.nextState);
       setPendingConfirmation(res.nextPending);
+      if (res.sessionControlEffect === "pause") pausedRef.current = true;
+      if (
+        res.sessionControlEffect === "resume" ||
+        res.sessionControlEffect === "end_session"
+      ) {
+        pausedRef.current = false;
+      }
       if (res.triggerSonification) {
         const { samples, clippedCount } = sampleGraphForSonification(
           res.nextState.graph
@@ -477,7 +496,11 @@ export function useVoiceSession() {
       } else {
         speakResponse(
           res.spokenResponse,
-          res.nextPending ? "CONFIRMING" : "READY"
+          pausedRef.current
+            ? "PAUSED"
+            : res.nextPending
+              ? "CONFIRMING"
+              : "READY"
         );
       }
     },
@@ -506,6 +529,7 @@ export function useVoiceSession() {
     stopSpeaking();
     stopSonification();
     activeRunIdRef.current++;
+    pausedRef.current = false;
     setPendingConfirmation(null);
     setErrorMessage(null);
     setTranscripts([]);

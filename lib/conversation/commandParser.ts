@@ -17,26 +17,35 @@ export interface ParseContext {
   alternatives?: string[];
 }
 
+/**
+ * Matches whole words only. `\b` does not work for Devanagari in JS regex, so
+ * we use Unicode letter/mark lookarounds; this stops "han" (yes) from matching
+ * inside "change", or "adha" (half) inside "badhao".
+ */
+function wholeWord(alternation: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${alternation})(?![\\p{L}\\p{M}\\p{N}])`, "giu");
+}
+
 const TERM_REPLACEMENTS: Array<[RegExp, string]> = [
-  [/ऊंचाई|ऊँचाई|unchai|oonchai/gi, "height"],
-  [/आधार|aadhar|base/gi, "base"],
-  [/क्षेत्रफल|kshetrafal/gi, "area"],
-  [/परिमाप|parimap/gi, "perimeter"],
-  [/दूरी|doori|dur/gi, "distance"],
-  [/कोण|kon/gi, "angle"],
-  [/दोगुना|दुगना|dugna|doguna/gi, "double"],
-  [/आधा|aadha|adha/gi, "half"],
-  [/ढलान|dhalan/gi, "slope"],
-  [/अंतःखंड/gi, "intercept"],
-  [/त्रिभुज|tribhuj/gi, "triangle"],
-  [/रेखा|rekha/gi, "graph"],
-  [/बिंदु|bindu/gi, "point"],
-  [/सहायता|madad/gi, "help"],
-  [/दोहराएं|दोहराओ|phir se|dobara/gi, "repeat"],
-  [/रुकें|रुको|ruko/gi, "stop"],
-  [/हाँ|हां|haan|han|ji/gi, "yes"],
-  [/नहीं|nahi|nahin/gi, "no"],
-  [/बदलो|karo|kar do|kardo/gi, "change"],
+  [wholeWord("ऊंचाई|ऊँचाई|unchai|oonchai"), "height"],
+  [wholeWord("आधार|aadhar"), "base"],
+  [wholeWord("क्षेत्रफल|kshetrafal"), "area"],
+  [wholeWord("परिमाप|parimap"), "perimeter"],
+  [wholeWord("दूरी|doori|dur"), "distance"],
+  [wholeWord("कोण|kon"), "angle"],
+  [wholeWord("दोगुना|दुगना|dugna|doguna"), "double"],
+  [wholeWord("आधा|aadha|adha"), "half"],
+  [wholeWord("ढलान|dhalan"), "slope"],
+  [wholeWord("अंतःखंड"), "intercept"],
+  [wholeWord("त्रिभुज|tribhuj"), "triangle"],
+  [wholeWord("रेखा|rekha"), "graph"],
+  [wholeWord("बिंदु|bindu"), "point"],
+  [wholeWord("सहायता|madad"), "help"],
+  [wholeWord("दोहराएं|दोहराओ|phir se|dobara"), "repeat"],
+  [wholeWord("रुकें|रुको|ruko"), "stop"],
+  [wholeWord("हाँ|हां|haan|han|ji"), "yes"],
+  [wholeWord("नहीं|nahi|nahin"), "no"],
+  [wholeWord("बदलो|karo|kar do|kardo"), "change"],
 ];
 
 export function normalizeTranscript(raw: string): string {
@@ -278,7 +287,12 @@ export function parseCommandDeterministically(
         queryPoint: triAngleMatch[2].toUpperCase() as "A" | "B" | "C",
       };
     }
-    const ptMatch = norm.match(/\b(?:at\s*)?(?:point\s*)?([abc])\b/);
+    // Require an explicit marker so the article "a" ("what is a right angle")
+    // is not mistaken for point A.
+    const ptMatch =
+      norm.match(/\b(?:at|point|vertex)\s+(?:point\s+)?([abc])\b/) ??
+      norm.match(/\bangle\s+(?:at\s+)?([abc])\b/) ??
+      norm.match(/\b([abc])\s+(?:ka|ke|par|pe|pa)\b/);
     return {
       action: "EXPLORE_PROPERTY",
       property: "angle",
