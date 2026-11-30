@@ -77,6 +77,11 @@ GEMINI_MODEL=gemini-2.5-flash
 ```
 If `GEMINI_API_KEY` is omitted, ShikshaVoice runs in **Standard Mode** with zero errors.
 
+How AI-Enhanced Mode stays safe and cheap:
+- Gemini is only called when the deterministic parser cannot match a phrase.
+- Output is constrained by a `responseSchema`, then validated with Zod and a per-action completeness check (`lib/ai/geminiClient.ts`). Off-topic or prompt-injection input returns `NONE` and falls back to Standard Mode. Model-written text is never spoken; every parameter change still goes through the spoken confirmation step.
+- `POST /api/intent` is rate limited per client (`INTENT_RATE_LIMIT_PER_MINUTE`, default 20) and globally (`INTENT_RATE_LIMIT_GLOBAL_PER_MINUTE`, default 300), returning `429` + `Retry-After`; the app then stays in Standard Mode until the window resets. Limits are in-memory: exact on a single Docker container, best effort per instance on serverless — also set a quota cap on the key in Google Cloud.
+
 ### Deploying to Vercel (Optional Live Link)
 Vercel natively supports Next.js App Router and `/api/health` + `/api/intent`. Connect the `shikshavoice` directory to Vercel and deploy (no env vars required for Standard Mode; add `GEMINI_API_KEY` in Vercel project settings if desired). *Note: GitHub Pages only hosts static HTML/JS and does not support Next.js API routes, so Vercel is recommended.*
 

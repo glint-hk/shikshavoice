@@ -4,6 +4,11 @@ import {
   isGeminiConfigured,
   parseIntentWithGemini,
 } from "@/lib/ai/geminiClient";
+import {
+  FixedWindowRateLimiter,
+  getClientId,
+  getRateLimitConfig,
+} from "@/lib/ai/rateLimiter";
 
 const IntentPayloadSchema = z.object({
   transcript: z.string().min(1).max(500),
@@ -12,26 +17,64 @@ const IntentPayloadSchema = z.object({
   contextSummary: z.string().max(500).default(""),
 });
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const parsed = IntentPayloadSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, fallback: true, reason: "invalid_request" },
-        { status: 400 }
-      );
-    }
+const MAX_BODY_BYTES = 4096;
 
-    if (!isGeminiConfigured()) {
-      return NextResponse.json({
+// One limiter per server process (module scope survives across requests)
+const limiter = new FixedWindowRateLimiter(getRateLimitConfig());
+
+export async function POST(request: Request) {
+  // Without a key no paid call can happen, so skip limiting and answer cheaply
+  if (!isGeminiConfigured()) {
+    return NextResponse.json({
+      ok: false,
+      fallback: true,
+      reason: "key_not_set",
+      message: "Gemini API key not set. Running in deterministic Standard Mode.",
+    });
+  }
+
+  const decision = limiter.check(getClientId(request.headers));
+  if (!decision.allowed) {
+    return NextResponse.json(
+      {
         ok: false,
         fallback: true,
-        reason: "key_not_set",
-        message: "Gemini API key not set. Running in deterministic Standard Mode.",
-      });
-    }
+        reason: "rate_limited",
+        retryAfterSeconds: decision.retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(decision.retryAfterSeconds) },
+      }
+    );
+  }
 
+  let body: unknown;
+  try {
+    const text = await request.text();
+    if (text.length > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { ok: false, fallback: true, reason: "payload_too_large" },
+        { status: 413 }
+      );
+    }
+    body = JSON.parse(text);
+  } catch {
+    return NextResponse.json(
+      { ok: false, fallback: true, reason: "invalid_request" },
+      { status: 400 }
+    );
+  }
+
+  const parsed = IntentPayloadSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { ok: false, fallback: true, reason: "invalid_request" },
+      { status: 400 }
+    );
+  }
+
+  try {
     const result = await parseIntentWithGemini(parsed.data);
     if (!result.ok || !result.action) {
       return NextResponse.json({
@@ -40,12 +83,7 @@ export async function POST(request: Request) {
         reason: result.reason ?? "invalid_response",
       });
     }
-
-    return NextResponse.json({
-      ok: true,
-      fallback: false,
-      action: result.action,
-    });
+    return NextResponse.json({ ok: true, fallback: false, action: result.action });
   } catch {
     return NextResponse.json(
       { ok: false, fallback: true, reason: "server_error" },

@@ -66,6 +66,8 @@ export function useVoiceSession() {
   // Tracked separately from voiceState: starting the mic sets voiceState to
   // LISTENING, which must not silently lift a pause.
   const pausedRef = useRef(false);
+  // When /api/intent says we're rate limited, stay deterministic until this time
+  const aiCooldownUntilRef = useRef(0);
 
   const {
     supported: ttsSupported,
@@ -214,7 +216,11 @@ export function useVoiceSession() {
         }
 
         // Optional AI-enhanced fallback when deterministic parser didn't match
-        if (!action && operatingMode === "ai-enhanced") {
+        if (
+          !action &&
+          operatingMode === "ai-enhanced" &&
+          Date.now() >= aiCooldownUntilRef.current
+        ) {
           try {
             const res = await fetch("/api/intent", {
               method: "POST",
@@ -227,6 +233,10 @@ export function useVoiceSession() {
               }),
             });
             const data = await res.json();
+            if (res.status === 429) {
+              const wait = Number(data?.retryAfterSeconds) || 60;
+              aiCooldownUntilRef.current = Date.now() + wait * 1000;
+            }
             if (data?.ok && data.action) {
               action = data.action as StructuredAction;
             }

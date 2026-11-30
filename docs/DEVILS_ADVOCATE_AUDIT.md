@@ -126,7 +126,7 @@
 24. **[MEDIUM]** Background fan noise / nearby speech cannot be evaluated in `jsdom`; requires real microphone QA.
 25. **[MEDIUM]** `12s` bounded listening window may cut off very slow speakers mid-sentence (user can press `Start Speaking` again or type).
 26. **[MEDIUM]** Web Audio `AudioContext` requires a user gesture before first playback (satisfied by `Start Learning` / button clicks).
-27. **[MEDIUM]** `POST /api/intent` has no per-IP rate limiter if deployed publicly with a paid `GEMINI_API_KEY` (recommend adding Vercel/edge rate limiting before scaling).
+27. **[MEDIUM — RESOLVED]** `POST /api/intent` had no per-IP rate limiter. Now limited per client and globally (`lib/ai/rateLimiter.ts`), returning `429` + `Retry-After`; the client backs off to Standard Mode. In-memory, so best effort on serverless.
 28. **[MEDIUM]** `Gemini` `gemini-2.5-flash` model ID may deprecate over time (configurable via `GEMINI_MODEL` env var).
 29. **[LOW]** `TriangleLab` currently supports right-angled triangles with right angle at `B` only (explicitly scoped in PRD).
 30. **[LOW]** `GraphLab` sonification samples `x` in `[-5, 5]` at step `1`; steep slopes clamp to `[-15, 15]` (announced when clipped).
