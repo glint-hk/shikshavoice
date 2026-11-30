@@ -74,7 +74,8 @@ npm run dev
 Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY`:
 ```env
 GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.1-flash-lite
 ```
 If `GEMINI_API_KEY` is omitted, ShikshaVoice runs in **Standard Mode** with zero errors.
 

@@ -8,7 +8,8 @@ services:
     environment:
       NODE_ENV: production
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL-gemini-3.1-flash-lite}
       INTENT_RATE_LIMIT_PER_MINUTE: ${INTENT_RATE_LIMIT_PER_MINUTE:-20}
       INTENT_RATE_LIMIT_GLOBAL_PER_MINUTE: ${INTENT_RATE_LIMIT_GLOBAL_PER_MINUTE:-300}
     restart: unless-stopped

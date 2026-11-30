@@ -4,6 +4,7 @@ import {
   RESPONSE_SCHEMA,
   SYSTEM_PROMPT,
   parseIntentWithGemini,
+  thinkingConfigFor,
   validateModelAction,
 } from "@/lib/ai/geminiClient";
 import { FixedWindowRateLimiter, getClientId } from "@/lib/ai/rateLimiter";
@@ -99,6 +100,62 @@ describe("parseIntentWithGemini request", () => {
     const body = JSON.parse(init.body);
     expect(body.generationConfig.responseSchema).toBeDefined();
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  });
+
+  it("defaults to gemini-3.5-flash-lite with thinkingLevel minimal", async () => {
+    delete process.env.GEMINI_MODEL;
+    const fetchMock = vi.fn().mockResolvedValue(geminiReply({ action: "HELP" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await parseIntentWithGemini({ transcript: "x", lesson: null, language: "en", contextSummary: "" });
+    expect(r.ok).toBe(true);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain("/models/gemini-3.5-flash-lite:generateContent");
+    expect(JSON.parse(init.body).generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
+  });
+
+  it("picks thinking settings by model generation", () => {
+    expect(thinkingConfigFor("gemini-2.5-flash")).toEqual({ thinkingBudget: 0 });
+    expect(thinkingConfigFor("gemini-2.5-flash-lite")).toEqual({ thinkingBudget: 0 });
+    expect(thinkingConfigFor("gemini-2.5-pro")).toBeUndefined();
+    expect(thinkingConfigFor("gemini-3.5-flash-lite")).toEqual({ thinkingLevel: "minimal" });
+    expect(thinkingConfigFor("gemini-3.8-flash")).toEqual({ thinkingLevel: "minimal" });
+    expect(thinkingConfigFor("gemini-3.1-pro-preview")).toEqual({ thinkingLevel: "low" });
+    expect(thinkingConfigFor("gemini-2.0-flash")).toBeUndefined();
+  });
+
+  it("retries without thinkingConfig when the model rejects it (400)", async () => {
+    delete process.env.GEMINI_MODEL;
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { status: "INVALID_ARGUMENT" } }), { status: 400 }))
+      .mockResolvedValueOnce(geminiReply({ action: "HELP" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await parseIntentWithGemini({ transcript: "x", lesson: null, language: "en", contextSummary: "" });
+    expect(r.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).generationConfig.thinkingConfig).toBeUndefined();
+  });
+
+  it("falls back to the fallback model when the main one is overloaded (503)", async () => {
+    delete process.env.GEMINI_MODEL;
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(geminiReply({ action: "UNDO" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await parseIntentWithGemini({ transcript: "x", lesson: null, language: "en", contextSummary: "" });
+    expect(r).toEqual({ ok: true, action: { action: "UNDO" } });
+    expect(String(fetchMock.mock.calls[1][0])).toContain("/models/gemini-3.1-flash-lite:generateContent");
+  });
+
+  it("can disable the fallback with an empty GEMINI_FALLBACK_MODEL", async () => {
+    delete process.env.GEMINI_MODEL;
+    process.env.GEMINI_FALLBACK_MODEL = "";
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await parseIntentWithGemini({ transcript: "x", lesson: null, language: "en", contextSummary: "" });
+    expect(String(fetchMock.mock.calls[1][0])).toContain("/models/gemini-3.5-flash-lite:");
+    delete process.env.GEMINI_FALLBACK_MODEL;
   });
 
   it("does not send thinkingConfig to non-Flash models", async () => {

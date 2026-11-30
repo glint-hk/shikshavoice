@@ -8,7 +8,7 @@
 | **Web Speech Synthesis API** | Spoken responses | Optional (voice output) | No | No (OS voices) | W3C Web Standard | \$0 | Falls back to screen-reader `aria-live` status + transcript |
 | **Web Audio API** | State cues & graph sonification | Optional | No | No | W3C Web Standard | \$0 | Silently skipped if unavailable; verbal descriptions remain intact |
 | **Next.js + React + Tailwind + Zod** | Web framework & validation | Mandatory | No | No (at runtime) | MIT | \$0 | Self-contained in Docker image |
-| **Google Gemini API (`gemini-2.5-flash`)** | Enhanced natural-language intent parsing | Optional (Layer 3) | Yes (`GEMINI_API_KEY`) | Yes | Commercial API | Usage-based | 5s timeout / missing key / 429 automatically falls back to Standard Mode |
+| **Google Gemini API (`gemini-3.5-flash-lite`, fallback `gemini-3.1-flash-lite`)** | Enhanced natural-language intent parsing | Optional (Layer 3) | Yes (`GEMINI_API_KEY`) | Yes | Commercial API | Usage-based | 5s budget, fallback model on 503 / missing key / 429 automatically falls back to Standard Mode |
 | **Hosting (Docker / Vercel)** | Serving the web app | Mandatory for live link | Platform account | Yes | MIT / Commercial | \$0 (Hobby/local Docker) | Judges run locally via `docker compose up --build` |
 
 ## 2. Cost Formula for Optional AI Mode

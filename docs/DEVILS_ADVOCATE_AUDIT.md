@@ -127,7 +127,7 @@
 25. **[MEDIUM]** `12s` bounded listening window may cut off very slow speakers mid-sentence (user can press `Start Speaking` again or type).
 26. **[MEDIUM — RESOLVED]** Web Audio `AudioContext` requires a user gesture. Sonification starts after speech ends (not in a gesture), so it was silent when audio cues were off. `unlockAudio()` now runs on every click/keypress/command.
 27. **[MEDIUM — RESOLVED]** `POST /api/intent` had no per-IP rate limiter. Now limited per client and globally (`lib/ai/rateLimiter.ts`), returning `429` + `Retry-After`; the client backs off to Standard Mode. In-memory, so best effort on serverless.
-28. **[MEDIUM]** `Gemini` `gemini-2.5-flash` model ID may deprecate over time (configurable via `GEMINI_MODEL` env var).
+28. **[MEDIUM — RESOLVED]** `gemini-2.5-flash` is scheduled for retirement. Default is now `gemini-3.5-flash-lite` (live-tested 2026-11-30, ~1.1–1.7 s) with `gemini-3.1-flash-lite` as an automatic fallback on 503/timeout. Thinking settings are chosen per model generation (Gemini 3+ rejects `thinkingBudget: 0`). Both are configurable via `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL`.
 29. **[LOW]** `TriangleLab` currently supports right-angled triangles with right angle at `B` only (explicitly scoped in PRD).
 30. **[LOW]** `GraphLab` sonification samples `x` in `[-5, 5]` at step `1`; steep slopes clamp to `[-15, 15]` (announced when clipped).
 31. **[LOW]** `UNDO` history is capped at 20 snapshots (`sessionReducer.ts`).

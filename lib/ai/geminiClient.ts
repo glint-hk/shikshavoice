@@ -282,8 +282,42 @@ export function isGeminiConfigured(): boolean {
   return Boolean(key && key.length > 10 && !key.includes("placeholder"));
 }
 
+/**
+ * Default model, chosen by live testing on 2026-11-30 against the models this
+ * key can list: gemini-3.5-flash-lite parsed intents correctly in ~1.1–1.7 s.
+ * gemini-3.5-flash took over 12 s, and gemini-3.8-flash / gemini-flash-latest
+ * were returning 503 "high demand". gemini-2.5-flash is scheduled for retirement.
+ */
+export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/** Tried once when the main model is overloaded (5xx) or too slow. */
+export const DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
+
+const TOTAL_BUDGET_MS = 5000;
+const PRIMARY_ATTEMPT_MS = 3500;
+
 export function getConfiguredModel(): string {
-  return process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+}
+
+/** GEMINI_FALLBACK_MODEL overrides the fallback; set it to an empty value to disable. */
+export function getFallbackModel(): string | null {
+  const raw = process.env.GEMINI_FALLBACK_MODEL;
+  if (raw !== undefined) return raw.trim() || null;
+  return DEFAULT_FALLBACK_MODEL;
+}
+
+/**
+ * Thinking is not needed for intent parsing and only adds latency (and on
+ * 2.5, thinking tokens can eat the whole output budget). The setting differs
+ * by generation: 2.5 uses thinkingBudget (Pro can't turn it off), while
+ * Gemini 3 and later use thinkingLevel and REJECT thinkingBudget: 0 with a
+ * 400. Pro models' lowest level is "low"; Flash / Flash-Lite allow "minimal".
+ */
+export function thinkingConfigFor(model: string): Record<string, unknown> | undefined {
+  const m = model.toLowerCase();
+  if (/gemini-(1\.|2\.0)/.test(m)) return undefined;
+  if (/gemini-2\.5/.test(m)) return m.includes("pro") ? undefined : { thinkingBudget: 0 };
+  return { thinkingLevel: m.includes("pro") ? "low" : "minimal" };
 }
 
 export async function parseIntentWithGemini(
@@ -295,55 +329,76 @@ export async function parseIntentWithGemini(
 
   const apiKey = process.env.GEMINI_API_KEY!.trim();
   const model = getConfiguredModel();
-  // Key goes in a header, not the URL, so it never lands in proxy/access logs
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const fallback = getFallbackModel();
+  const sanitize = (s: string) => s.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
+  const userText = `Current lesson: ${req.lesson ?? "home (no lesson selected)"}\nStudent language: ${req.language}\nApp state: ${sanitize(req.contextSummary)}\nTranscript: """${sanitize(req.transcript).replace(/"""/g, "\"")}"""`;
 
-  const generationConfig: Record<string, unknown> = {
-    temperature: 0.1,
-    maxOutputTokens: 768,
-    responseMimeType: "application/json",
-    responseSchema: RESPONSE_SCHEMA,
+  const startedAt = Date.now();
+  const remaining = () => TOTAL_BUDGET_MS - (Date.now() - startedAt);
+
+  const attempt = async (
+    m: string,
+    withThinking: boolean,
+    capMs: number
+  ): Promise<Response | "timeout"> => {
+    const generationConfig: Record<string, unknown> = {
+      temperature: 0.1,
+      maxOutputTokens: 768,
+      responseMimeType: "application/json",
+      responseSchema: RESPONSE_SCHEMA,
+    };
+    const thinking = thinkingConfigFor(m);
+    if (withThinking && thinking) generationConfig.thinkingConfig = thinking;
+
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      Math.max(0, Math.min(capMs, remaining()))
+    );
+    try {
+      // Key goes in a header, not the URL, so it never lands in proxy/access logs
+      return await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: "user", parts: [{ text: userText }] }],
+            generationConfig,
+          }),
+        }
+      );
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return "timeout";
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   };
-  // 2.5 Flash "thinks" by default and thinking tokens count against
-  // maxOutputTokens, which can leave an empty reply. Intent parsing doesn't
-  // need it; it also keeps us inside the 5 s budget. (Pro cannot disable it.)
-  if (/flash/i.test(model)) {
-    generationConfig.thinkingConfig = { thinkingBudget: 0 };
-  }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  /** One model, retrying once without thinkingConfig if the model rejects it. */
+  const tryModel = async (m: string, capMs: number) => {
+    let res = await attempt(m, true, capMs);
+    if (res !== "timeout" && res.status === 400 && thinkingConfigFor(m) && remaining() > 800) {
+      res = await attempt(m, false, capMs);
+    }
+    return res;
+  };
 
   try {
-    const sanitize = (s: string) => s.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
-    const send = () =>
-      fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      signal: controller.signal,
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Current lesson: ${req.lesson ?? "home (no lesson selected)"}\nStudent language: ${req.language}\nApp state: ${sanitize(req.contextSummary)}\nTranscript: """${sanitize(req.transcript).replace(/"""/g, "\"")}"""`,
-              },
-            ],
-          },
-        ],
-        generationConfig,
-      }),
-    });
-    const startedAt = Date.now();
-    let response = await send();
-    // One retry for transient upstream errors (Gemini returns 503 when
-    // overloaded), only if there is still time left in the 5 s budget.
-    if (response.status >= 500 && Date.now() - startedAt < 2500) {
-      await new Promise((r) => setTimeout(r, 250));
-      response = await send();
+    let res = await tryModel(model, PRIMARY_ATTEMPT_MS);
+    // Overloaded (503), erroring or too slow: one try on the fallback model
+    // (or the same model again when no fallback is set), within the budget.
+    const transient = res === "timeout" || res.status >= 500;
+    if (transient && remaining() > 1000) {
+      res = await tryModel(fallback ?? model, remaining());
     }
+    if (res === "timeout") {
+      return { ok: false, reason: "timeout" };
+    }
+    const response = res;
 
     if (response.status === 429) {
       return { ok: false, reason: "rate_limit" };
@@ -370,12 +425,7 @@ export async function parseIntentWithGemini(
 
     const result = validateModelAction(parsedJson);
     return result.ok ? { ok: true, action: result.action } : { ok: false, reason: result.reason };
-  } catch (err) {
-    if (err instanceof Error && err.name === "AbortError") {
-      return { ok: false, reason: "timeout" };
-    }
+  } catch {
     return { ok: false, reason: "network_error" };
-  } finally {
-    clearTimeout(timeout);
   }
 }
