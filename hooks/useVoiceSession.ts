@@ -355,7 +355,7 @@ export function useVoiceSession() {
                     : "stayed constant";
               const summary =
                 clippedCount > 0
-                  ? `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}. Note: ${clippedCount} points were outside the audio range.`
+                  ? `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}. Note: ${clippedCount === 1 ? "1 point was" : `${clippedCount} points were`} outside the audio range.`
                   : `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}.`;
               speakResponse(summary, "READY");
             });
@@ -624,7 +624,7 @@ export function useVoiceSession() {
                   : "stayed constant";
             const summary =
               clippedCount > 0
-                ? `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}. Note: ${clippedCount} points were outside the audio range.`
+                ? `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}. Note: ${clippedCount === 1 ? "1 point was" : `${clippedCount} points were`} outside the audio range.`
                 : `Finished playing graph. From x equals negative 5 to positive 5, y ${trendWord} from ${firstY} to ${lastY}.`;
             speakResponse(summary, "READY");
           });
