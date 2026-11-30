@@ -25,6 +25,7 @@ import {
   playProcessingCue,
   playReadyCue,
   stopSonification,
+  unlockAudio,
 } from "@/lib/sonification/audioEngine";
 import { sampleGraphForSonification } from "@/lib/mathematics/graphEngine";
 
@@ -416,7 +417,22 @@ export function useVoiceSession() {
     },
   });
 
+  /**
+   * User-facing Stop (button / Escape). Cancelling speech no longer fires the
+   * old utterance's onEnd, so settle the state here instead of leaving it
+   * stuck on SPEAKING.
+   */
+  const stopAllOutput = useCallback(() => {
+    speechGenRef.current++;
+    stopSpeaking();
+    stopSonification();
+    if (voiceStateRef.current === "SPEAKING") {
+      setVoiceState(pausedRef.current ? "PAUSED" : "READY");
+    }
+  }, [stopSpeaking]);
+
   const startLearning = useCallback(() => {
+    unlockAudio();
     stopSpeaking();
     stopSonification();
     playReadyCue(session.accessibility.audioCuesEnabled);
@@ -433,18 +449,21 @@ export function useVoiceSession() {
   ]);
 
   const toggleMicrophone = useCallback(() => {
+    unlockAudio();
     if (listening) {
       stopListening();
-      setVoiceState("READY");
+      setVoiceState(pausedRef.current ? "PAUSED" : "READY");
       return;
     }
     // Stop AI speech before listening so AI doesn't hear itself
+    speechGenRef.current++;
     stopSpeaking();
     stopSonification();
     startListening();
   }, [listening, startListening, stopListening, stopSpeaking]);
 
   const interruptAndSpeak = useCallback(() => {
+    unlockAudio();
     speechGenRef.current++;
     stopSpeaking();
     stopSonification();
@@ -456,6 +475,8 @@ export function useVoiceSession() {
 
   const submitTextCommand = useCallback(
     (text: string) => {
+      unlockAudio();
+      speechGenRef.current++;
       stopSpeaking();
       stopSonification();
       processInput({ transcript: text, alternatives: [text] });
@@ -465,6 +486,8 @@ export function useVoiceSession() {
 
   const runDirectAction = useCallback(
     (action: StructuredAction) => {
+      unlockAudio();
+      speechGenRef.current++;
       stopSpeaking();
       stopSonification();
       activeRunIdRef.current++;
@@ -566,7 +589,7 @@ export function useVoiceSession() {
     startLearning,
     toggleMicrophone,
     interruptAndSpeak,
-    stopSpeaking,
+    stopSpeaking: stopAllOutput,
     stopSonification,
     submitTextCommand,
     runDirectAction,

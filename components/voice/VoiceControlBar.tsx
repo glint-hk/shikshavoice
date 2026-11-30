@@ -25,6 +25,12 @@ interface VoiceControlBarProps {
   listening: boolean;
   speaking: boolean;
   canUndo: boolean;
+  /**
+   * Whether the status text should be announced by screen readers. False while
+   * the app speaks responses itself, so screen-reader users don't hear every
+   * response twice (and the screen reader doesn't talk into the open mic).
+   */
+  announceStatus: boolean;
   onToggleMic: () => void;
   onInterruptAndSpeak: () => void;
   onStopSpeaking: () => void;
@@ -43,6 +49,7 @@ export function VoiceControlBar({
   listening,
   speaking,
   canUndo,
+  announceStatus,
   onToggleMic,
   onInterruptAndSpeak,
   onStopSpeaking,
@@ -53,32 +60,32 @@ export function VoiceControlBar({
 
   useEffect(() => {
     const handleGlobalKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
-
       if (e.key === "Escape" && speaking) {
         e.preventDefault();
         onStopSpeaking();
         return;
       }
-      if (e.altKey && e.key.toLowerCase() === "m") {
+      // Alt shortcuts also work while typing in the command box (Alt+letter
+      // doesn't type text). Match on e.code: on macOS, Option+M yields
+      // e.key "µ", so e.key-based shortcuts never fired on a Mac.
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.code === "KeyM") {
         e.preventDefault();
         if (speaking) onInterruptAndSpeak();
         else onToggleMic();
         return;
       }
-      if (e.altKey && e.key.toLowerCase() === "r") {
+      if (e.code === "KeyR") {
         e.preventDefault();
         onAction({ action: "REPEAT" });
         return;
       }
-      if (e.altKey && e.key.toLowerCase() === "u" && canUndo) {
+      if (e.code === "KeyU" && canUndo) {
         e.preventDefault();
         onAction({ action: "UNDO" });
         return;
       }
-      if (e.altKey && e.key.toLowerCase() === "h") {
+      if (e.code === "KeyH") {
         e.preventDefault();
         onAction({ action: "HELP" });
       }
@@ -111,8 +118,6 @@ export function VoiceControlBar({
     >
       {/* Top Bar: Wispr-style Waveform + State Pill */}
       <div
-        role="status"
-        aria-live="polite"
         className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -161,7 +166,12 @@ export function VoiceControlBar({
           )}
         </div>
 
-        <p className="text-base font-medium leading-relaxed text-white/95">
+        <p
+          role="status"
+          aria-live={announceStatus ? "polite" : "off"}
+          lang={/[\u0900-\u097F]/.test(statusMessage) ? "hi" : undefined}
+          className="text-base font-medium leading-relaxed text-white/95"
+        >
           {statusMessage}
         </p>
       </div>

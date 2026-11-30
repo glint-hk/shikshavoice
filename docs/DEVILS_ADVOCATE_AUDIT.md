@@ -125,14 +125,14 @@
 23. **[MEDIUM]** Browser `hi-IN` TTS voice may be absent on minimal Linux/macOS setups (documented & announced in `AccessibilityPanel`).
 24. **[MEDIUM]** Background fan noise / nearby speech cannot be evaluated in `jsdom`; requires real microphone QA.
 25. **[MEDIUM]** `12s` bounded listening window may cut off very slow speakers mid-sentence (user can press `Start Speaking` again or type).
-26. **[MEDIUM]** Web Audio `AudioContext` requires a user gesture before first playback (satisfied by `Start Learning` / button clicks).
+26. **[MEDIUM — RESOLVED]** Web Audio `AudioContext` requires a user gesture. Sonification starts after speech ends (not in a gesture), so it was silent when audio cues were off. `unlockAudio()` now runs on every click/keypress/command.
 27. **[MEDIUM — RESOLVED]** `POST /api/intent` had no per-IP rate limiter. Now limited per client and globally (`lib/ai/rateLimiter.ts`), returning `429` + `Retry-After`; the client backs off to Standard Mode. In-memory, so best effort on serverless.
 28. **[MEDIUM]** `Gemini` `gemini-2.5-flash` model ID may deprecate over time (configurable via `GEMINI_MODEL` env var).
 29. **[LOW]** `TriangleLab` currently supports right-angled triangles with right angle at `B` only (explicitly scoped in PRD).
 30. **[LOW]** `GraphLab` sonification samples `x` in `[-5, 5]` at step `1`; steep slopes clamp to `[-15, 15]` (announced when clipped).
 31. **[LOW]** `UNDO` history is capped at 20 snapshots (`sessionReducer.ts`).
 32. **[LOW]** `ENDED` state does not lock UI buttons; user can still click lesson cards to restart.
-33. **[LOW]** `numberNormalizer.ts` covers common Hindi numbers `0–100` but not all compound Hindi numbers `21–99` (e.g., `chhattees`, `bayalis`).
+33. **[LOW — RESOLVED]** `numberNormalizer.ts` now covers every Hindi number 0–99 (Roman + Devanagari), hundreds, and Hindi fractions (dedh, dhai, saadhe, sava, paune).
 34. **[LOW]** `commandParser.ts` does not parse arbitrary algebraic expressions like `"2x + 3 = 11"` outside structured templates.
 35. **[LOW]** `next build` emits a benign monorepo lockfile warning if a parent directory outside `shikshavoice/` has a `package-lock.json` (unaffected inside Docker).
 36. **[LOW]** `jsdom` does not implement `HTMLCanvasElement.prototype.getContext`, so `axe-core` skips canvas-based icon-ligature checks in unit tests.
@@ -154,3 +154,26 @@
 50. **[LOW — Submission]** Public GitHub repository visibility check & secret-scan before submission.
 51. **[LOW — Submission]** YouTube demo recording (≤ 3 minutes, unlisted/public).
 52. **[LOW — Submission]** Text-rich Pitch Deck PDF export (≤ 30 pages, ≤ 10 MB).
+
+---
+
+## Cycle 4 — Live-run audit (2026-11-30)
+
+Ran the production server, exercised `/api/intent` against the real Gemini API, read simulated conversations, and added a fuzz suite (`tests/unit/devils-advocate.test.ts`: ~90 utterances × 6 starting states, forwards/backwards/isolated, plus every action type with extreme values). 118/118 tests pass.
+
+| # | Severity | Flaw found | Fix |
+|---|---|---|---|
+| 53 | HIGH | Gemini dropped optional fields (e.g. `operation`), so "make it twice as tall" was rejected as incomplete | Every response field is required-but-nullable, with `propertyOrdering`; nulls stripped before validation |
+| 54 | HIGH | Gemini `NUMBER` output degenerated into `3.0000…` until `MAX_TOKENS` | Numbers emitted as strings and parsed strictly |
+| 55 | MEDIUM | Prompt returned `NONE` for valid informal requests ("slope minus four") | `NONE` reserved for off-topic/injection; added examples |
+| 56 | MEDIUM | Upstream Gemini 429 (free tier: ~10/min, 20/day on the tested key) was not surfaced, so the client kept calling | Route returns 429 + `Retry-After`; client backs off. One retry on transient 5xx |
+| 57 | HIGH | Status was an `aria-live` region while the app also spoke it: screen-reader users heard every response twice and the screen reader could speak into the open mic | Live region announces only when app speech is off (the "using my own screen reader" setting); state pill removed from the live region |
+| 58 | HIGH | Chrome stops long utterances (~15 s), cutting off descriptions; watchdog fired early at slow speech rates | Speech is chunked by sentence; watchdog scales with rate |
+| 59 | MEDIUM | Hindi text fell back to an English voice (`en-IN`) when no Hindi voice was listed; English responses in Hindi mode were read by a Hindi voice | Voice chosen per chunk by script; falls back to `hi-IN` |
+| 60 | MEDIUM | Maths symbols (`×`, `²`, `√`, leading `-`) skipped or misread by TTS | `toSpeakable()` converts them to words (English or Hindi) before speaking |
+| 61 | HIGH | Hindi-mode recognition writes English loanwords in Devanagari ("हाइट डबल करो", "पॉइंट बी"); parser didn't understand them | Devanagari loanword mappings added |
+| 62 | MEDIUM | `Alt+M/R/U/H` never fired on macOS (Option+M gives "µ") and were disabled while typing in the command box | Match on `e.code`; Alt shortcuts work in the command box |
+| 63 | MEDIUM | Saved session with missing/malformed quiz progress or undo history could crash the page or produce NaN on Undo | `hydrateSession()` rebuilds saved state on top of defaults |
+| 64 | LOW | Stop/Escape left the state stuck on SPEAKING after the speech refactor; mic toggle lifted PAUSED | `stopAllOutput()` settles state; PAUSED preserved |
+| 65 | LOW | Hindi question/transcript text had no `lang`, so screen readers used English pronunciation | `lang="hi"` on Devanagari text |
+| 66 | LOW | Speech-rate slider max (1.4) lower than voice "faster" (1.5) | Slider max 1.5; saved rate clamped |

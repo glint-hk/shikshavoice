@@ -149,6 +149,7 @@ export default function HomePage() {
           listening={listening}
           speaking={speaking}
           canUndo={session.previousStates.length > 0}
+          announceStatus={!session.accessibility.appSpeechEnabled}
           onToggleMic={toggleMicrophone}
           onInterruptAndSpeak={interruptAndSpeak}
           onStopSpeaking={stopSpeaking}
@@ -342,7 +343,10 @@ export default function HomePage() {
                 correct: {session.assessmentProgress.correctFirstAttemptIds.length}
               </span>
             </div>
-            <p className="mt-2 text-base font-medium text-ink">
+            <p
+              lang={session.responseLanguage === "hi" ? "hi" : undefined}
+              className="mt-2 text-base font-medium text-ink"
+            >
               {getQuestionPrompt(activeQuestion, session.responseLanguage)}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -407,7 +411,9 @@ export default function HomePage() {
                     <span className="mr-2 font-bold text-forest">
                       {entry.speaker === "student" ? "You:" : "ShikshaVoice:"}
                     </span>
-                    <span>{entry.text}</span>
+                    <span lang={/[ऀ-ॿ]/.test(entry.text) ? "hi" : undefined}>
+                      {entry.text}
+                    </span>
                   </li>
                 ))}
               </ul>

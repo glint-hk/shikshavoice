@@ -50,6 +50,16 @@ function playTone(
   }
 }
 
+/**
+ * Browsers only allow audio to start from a user gesture. Sonification plays
+ * later (after the spoken intro finishes), so the AudioContext must already be
+ * created and resumed during the click/keypress that led to it — otherwise the
+ * graph is silent whenever audio cues are switched off.
+ */
+export function unlockAudio(): void {
+  getAudioContext();
+}
+
 export function playReadyCue(enabled: boolean): void {
   if (!enabled) return;
   playTone(440, 90, "sine", 0.06, 0);

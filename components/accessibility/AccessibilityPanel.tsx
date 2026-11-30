@@ -134,7 +134,7 @@ export function AccessibilityPanel({
               id="speech-rate-range"
               type="range"
               min="0.65"
-              max="1.4"
+              max="1.5"
               step="0.05"
               value={settings.speechRate}
               onChange={(e) =>

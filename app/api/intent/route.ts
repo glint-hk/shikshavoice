@@ -76,6 +76,14 @@ export async function POST(request: Request) {
 
   try {
     const result = await parseIntentWithGemini(parsed.data);
+    if (result.reason === "rate_limit") {
+      // Upstream quota (e.g. Gemini free tier ~10 requests/min): tell the
+      // client to back off so it stops paying a round trip per utterance.
+      return NextResponse.json(
+        { ok: false, fallback: true, reason: "rate_limited", retryAfterSeconds: 30 },
+        { status: 429, headers: { "Retry-After": "30" } }
+      );
+    }
     if (!result.ok || !result.action) {
       return NextResponse.json({
         ok: false,
